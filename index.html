@@ -286,27 +286,89 @@ Error generating stack: `+a.message+`
     <div id="root"></div>
   <script id="core-auth">
 /* Dev Core — Sign in with Core.
-   Adds one behaviour and changes no markup: the login button leaves for Core
-   Account instead of opening the app directly, and /auth/callback finishes
-   the exchange through the API worker so the client secret stays server-side. */
+   Changes no markup: it gates the login button, finishes the code exchange
+   through the API worker, then shows the real Core profile (name, @username,
+   avatar) in place of the built-in guest placeholder. */
 (function () {
   var API = 'https://dev-core-api.devcore228.workers.dev';
   var AUTHORIZE = 'https://core-account.yhy704708.workers.dev/oauth/authorize';
   var CLIENT_ID = 'cc_f6be47f3a1617e81251f';
   var REDIRECT = 'https://dev.core.kz.ci/auth/callback';
+  var ACCOUNTS = 'https://account.core.kz.ci/#/login';
   var FLAG = '__core_session';
+  var USER = '__core_user';
   var LOGIN = /المتابعة باستخدام كور|تسجيل الدخول/;
 
-  function loginButtons() {
-    return [].slice.call(document.querySelectorAll('button,a,[role="button"]')).filter(function (el) {
-      return LOGIN.test((el.innerText || '').trim());
-    });
+  function profile() {
+    try { return JSON.parse(sessionStorage.getItem(USER) || 'null'); } catch (e) { return null; }
   }
 
+  function displayName(p) {
+    if (!p) return '';
+    return p.name || [p.first_name, p.last_name].filter(Boolean).join(' ') || p.username || '';
+  }
+
+  function setText(node, value) {
+    if (node && node.nodeValue !== value) node.nodeValue = value;
+  }
+
+  /* ---- show the real profile instead of the guest placeholder ---- */
+  function applyProfile() {
+    var p = profile();
+    if (!p || sessionStorage.getItem(FLAG) !== '1') return;
+    var name = displayName(p);
+    var handle = p.username ? '@' + p.username : '';
+
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+    var node;
+    while ((node = walker.nextNode())) {
+      var t = (node.nodeValue || '').trim();
+      if (t === 'زائر' || t === 'Guest') setText(node, name || t);
+      else if (t === 'جلسة زائر' || t === 'Guest session') setText(node, handle || t);
+    }
+
+    if (p.picture) {
+      var els = document.querySelectorAll('.rounded-full, [class*="rounded-full"]');
+      for (var i = 0; i < els.length; i++) {
+        var el = els[i];
+        if (el.getAttribute('data-core-avatar') === '1') continue;
+        var txt = (el.textContent || '').trim();
+        if (txt !== 'ز' && txt !== 'G') continue;
+        var img = document.createElement('img');
+        img.src = p.picture;
+        img.alt = name || 'profile';
+        img.setAttribute('data-core-avatar', '1');
+        img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:9999px;display:block';
+        el.textContent = '';
+        el.appendChild(img);
+      }
+    }
+  }
+
+  function watch() {
+    applyProfile();
+    var pending = false;
+    new MutationObserver(function () {
+      if (pending) return;
+      pending = true;
+      setTimeout(function () { pending = false; applyProfile(); }, 120);
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+
+  /* ---- gate the login button and the account switch ---- */
   document.addEventListener('click', function (e) {
-    var el = e.target.closest ? e.target.closest('button,a,[role="button"]') : null;
-    if (!el || !LOGIN.test((el.innerText || '').trim())) return;
-    if (sessionStorage.getItem(FLAG) === '1') return;   // already signed in
+    var el = e.target.closest ? e.target.closest('button,a,[role="button"],[data-act]') : null;
+    if (!el) return;
+    var label = (el.innerText || '').trim();
+
+    if (/تبديل الحساب|Switch Account/.test(label)) {
+      e.preventDefault();
+      window.location.href = ACCOUNTS;
+      return;
+    }
+
+    if (!LOGIN.test(label)) return;
+    if (sessionStorage.getItem(FLAG) === '1') return;
     e.preventDefault();
     e.stopPropagation();
     var state = Math.random().toString(36).slice(2) + Date.now().toString(36);
@@ -318,6 +380,7 @@ Error generating stack: `+a.message+`
       '&state=' + encodeURIComponent(state);
   }, true);
 
+  /* ---- finish the callback ---- */
   function finish() {
     var params = new URLSearchParams(window.location.search);
     var code = params.get('code');
@@ -325,7 +388,7 @@ Error generating stack: `+a.message+`
     var expected = sessionStorage.getItem('__core_state');
     if (state && expected && state !== expected) {
       document.documentElement.setAttribute('data-auth', 'state_mismatch');
-      return true;
+      return;
     }
     document.documentElement.setAttribute('data-auth', 'exchanging');
     fetch(API + '/v1/auth/exchange', {
@@ -339,25 +402,28 @@ Error generating stack: `+a.message+`
       }
       sessionStorage.setItem(FLAG, '1');
       sessionStorage.setItem('__core_token', data.access_token || '');
-      sessionStorage.setItem('__core_user', JSON.stringify(data.user || {}));
+      sessionStorage.setItem(USER, JSON.stringify(data.user || {}));
       document.documentElement.setAttribute('data-auth', 'ok');
       history.replaceState({}, '', '/');
       var tries = 0;
       var iv = setInterval(function () {
-        var btn = loginButtons()[0];
+        var btn = [].slice.call(document.querySelectorAll('button,a,[role="button"]'))
+          .filter(function (b) { return LOGIN.test((b.innerText || '').trim()); })[0];
         if (btn) { clearInterval(iv); btn.click(); }
         else if (++tries > 40) { clearInterval(iv); window.location.replace('/'); }
       }, 200);
     }).catch(function () {
       document.documentElement.setAttribute('data-auth', 'error');
     });
-    return true;
   }
 
-  if (window.location.pathname.indexOf('/auth/callback') === 0) {
+  if (window.location.pathname.indexOf('/auth/callback') === 0 ||
+      new URLSearchParams(window.location.search).has('code')) {
     finish();
-  } else if (new URLSearchParams(window.location.search).has('code')) {
-    finish();
+  } else if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', watch);
+  } else {
+    watch();
   }
 })();
 
