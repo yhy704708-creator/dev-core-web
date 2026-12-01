@@ -284,5 +284,83 @@ Error generating stack: `+a.message+`
   </head>
   <body>
     <div id="root"></div>
-  </body>
+  <script id="core-auth">
+/* Dev Core — Sign in with Core.
+   Adds one behaviour and changes no markup: the login button leaves for Core
+   Account instead of opening the app directly, and /auth/callback finishes
+   the exchange through the API worker so the client secret stays server-side. */
+(function () {
+  var API = 'https://dev-core-api.devcore228.workers.dev';
+  var AUTHORIZE = 'https://core-account.yhy704708.workers.dev/oauth/authorize';
+  var CLIENT_ID = 'cc_f6be47f3a1617e81251f';
+  var REDIRECT = 'https://dev.core.kz.ci/auth/callback';
+  var FLAG = '__core_session';
+  var LOGIN = /المتابعة باستخدام كور|تسجيل الدخول/;
+
+  function loginButtons() {
+    return [].slice.call(document.querySelectorAll('button,a,[role="button"]')).filter(function (el) {
+      return LOGIN.test((el.innerText || '').trim());
+    });
+  }
+
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target.closest('button,a,[role="button"]') : null;
+    if (!el || !LOGIN.test((el.innerText || '').trim())) return;
+    if (sessionStorage.getItem(FLAG) === '1') return;   // already signed in
+    e.preventDefault();
+    e.stopPropagation();
+    var state = Math.random().toString(36).slice(2) + Date.now().toString(36);
+    sessionStorage.setItem('__core_state', state);
+    window.location.href = AUTHORIZE +
+      '?client_id=' + encodeURIComponent(CLIENT_ID) +
+      '&redirect_uri=' + encodeURIComponent(REDIRECT) +
+      '&response_type=code&scope=' + encodeURIComponent('openid profile') +
+      '&state=' + encodeURIComponent(state);
+  }, true);
+
+  function finish() {
+    var params = new URLSearchParams(window.location.search);
+    var code = params.get('code');
+    var state = params.get('state');
+    var expected = sessionStorage.getItem('__core_state');
+    if (state && expected && state !== expected) {
+      document.documentElement.setAttribute('data-auth', 'state_mismatch');
+      return true;
+    }
+    document.documentElement.setAttribute('data-auth', 'exchanging');
+    fetch(API + '/v1/auth/exchange', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ code: code, redirect_uri: REDIRECT })
+    }).then(function (r) { return r.json(); }).then(function (data) {
+      if (!data || !data.ok) {
+        document.documentElement.setAttribute('data-auth', 'failed');
+        return;
+      }
+      sessionStorage.setItem(FLAG, '1');
+      sessionStorage.setItem('__core_token', data.access_token || '');
+      sessionStorage.setItem('__core_user', JSON.stringify(data.user || {}));
+      document.documentElement.setAttribute('data-auth', 'ok');
+      history.replaceState({}, '', '/');
+      var tries = 0;
+      var iv = setInterval(function () {
+        var btn = loginButtons()[0];
+        if (btn) { clearInterval(iv); btn.click(); }
+        else if (++tries > 40) { clearInterval(iv); window.location.replace('/'); }
+      }, 200);
+    }).catch(function () {
+      document.documentElement.setAttribute('data-auth', 'error');
+    });
+    return true;
+  }
+
+  if (window.location.pathname.indexOf('/auth/callback') === 0) {
+    finish();
+  } else if (new URLSearchParams(window.location.search).has('code')) {
+    finish();
+  }
+})();
+
+</script>
+</body>
 </html>
