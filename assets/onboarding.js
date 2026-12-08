@@ -26,6 +26,7 @@
       ],
       next: 'التالي',
       done: 'أكمل',
+      start: 'ابدأ',
       wTitle: 'أهلاً بك في عالم المطورين',
       wBody: 'كل خدمات Core في مكان واحد: حسابك، تطبيقاتك، توثيقك، وأدواتك. ابدأ من هنا.',
       neon: 'كل حاجة في مكان واحد'
@@ -49,6 +50,7 @@
       ],
       next: 'Next',
       done: 'Continue',
+      start: 'Start',
       wTitle: 'Welcome to the developer world',
       wBody: 'Every Core service in one place: your account, apps, docs and tools. Start here.',
       neon: 'Everything in one place'
@@ -219,12 +221,22 @@
       layer.appendChild(b);
     });
     layer.appendChild(el('div', 'word', t.neon));
-    document.body.appendChild(layer);
-    setTimeout(function () {
+    var start = el('button', 'cta', t.start);
+    start.type = 'button';
+    start.style.position = 'relative';
+    start.style.zIndex = '2';
+    var leaving = false;
+    function leave() {
+      if (leaving) return;
+      leaving = true;
       layer.style.transition = 'opacity .55s ease';
       layer.style.opacity = '0';
       setTimeout(function () { layer.remove(); close(); }, 600);
-    }, 2200);
+    }
+    start.onclick = leave;
+    layer.appendChild(start);
+    document.body.appendChild(layer);
+    setTimeout(leave, 6000);
   }
 
   function close() {
@@ -241,6 +253,7 @@
     if (root) root.remove();
     document.body.classList.remove('dc-onboarding');
     sessionStorage.setItem(DONE, '1');
+    if (window.dcEnterApp) setTimeout(window.dcEnterApp, 60);
   }
 
   function shouldShow() {
@@ -260,7 +273,10 @@
   }
 
   function boot() {
-    shouldShow().then(function (show) { if (show) open(); });
+    shouldShow().then(function (show) {
+      if (show) { open(); return; }
+      if (window.dcEnterApp) setTimeout(window.dcEnterApp, 60);
+    });
   }
 
   window.__dcOnboarding = boot;
