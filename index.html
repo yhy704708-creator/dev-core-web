@@ -286,39 +286,51 @@ Error generating stack: `+a.message+`
     <div id="root"></div>
   <script id="core-auth">
 /* Dev Core — Sign in with Core.
-   Changes no markup: it gates the login button, finishes the code exchange
-   through the API worker, then shows the real Core profile (name, @username,
-   avatar) in place of the built-in guest placeholder. */
+   The exchange happens on the worker, never here: the page only forwards the
+   code and then reads the session the worker hands back. */
 (function () {
   var API = 'https://dev-core-api.devcore228.workers.dev';
-  var AUTHORIZE = 'https://core-account.yhy704708.workers.dev/oauth/authorize';
-  var CLIENT_ID = 'cc_f6be47f3a1617e81251f';
-  var REDIRECT = 'https://dev.core.kz.ci/auth/callback';
-  var ACCOUNTS = 'https://account.core.kz.ci/#/login';
-  var FLAG = '__core_session';
+  var SESSION = '__core_session';
   var USER = '__core_user';
   var LOGIN = /المتابعة باستخدام كور|تسجيل الدخول/;
 
+  function token() { return sessionStorage.getItem(SESSION) || ''; }
   function profile() {
     try { return JSON.parse(sessionStorage.getItem(USER) || 'null'); } catch (e) { return null; }
   }
-
   function displayName(p) {
     if (!p) return '';
-    return p.name || [p.first_name, p.last_name].filter(Boolean).join(' ') || p.username || '';
+    return p.name || p.username || '';
   }
 
-  function setText(node, value) {
-    if (node && node.nodeValue !== value) node.nodeValue = value;
+  /* ---- 1. arriving from Core: hand the code to the worker ---- */
+  var params = new URLSearchParams(location.search);
+  if (location.pathname.indexOf('/auth/callback') === 0 && params.get('code')) {
+    location.replace(API + '/auth/callback?code=' + encodeURIComponent(params.get('code')) +
+      '&state=' + encodeURIComponent(params.get('state') || ''));
+    return;
   }
 
-  /* ---- show the real profile instead of the guest placeholder ---- */
+  /* ---- 2. worker sent us back with a session ---- */
+  var hash = new URLSearchParams(location.hash.replace(/^#/, ''));
+  if (hash.get('session')) {
+    sessionStorage.setItem(SESSION, hash.get('session'));
+    history.replaceState({}, '', location.pathname);
+  }
+  if (hash.get('auth')) {
+    sessionStorage.removeItem(SESSION);
+    fail(hash.get('auth') + (hash.get('reason') ? ': ' + hash.get('reason') : ''));
+    history.replaceState({}, '', '/');
+  }
+
+  /* ---- 3. show the real profile instead of the guest placeholder ---- */
+  function setText(node, value) { if (node && node.nodeValue !== value) node.nodeValue = value; }
+
   function applyProfile() {
     var p = profile();
-    if (!p || sessionStorage.getItem(FLAG) !== '1') return;
+    if (!p) return;
     var name = displayName(p);
     var handle = p.username ? '@' + p.username : '';
-
     var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
     var node;
     while ((node = walker.nextNode())) {
@@ -326,7 +338,6 @@ Error generating stack: `+a.message+`
       if (t === 'زائر' || t === 'Guest') setText(node, name || t);
       else if (t === 'جلسة زائر' || t === 'Guest session') setText(node, handle || t);
     }
-
     if (p.picture) {
       var els = document.querySelectorAll('.rounded-full, [class*="rounded-full"]');
       for (var i = 0; i < els.length; i++) {
@@ -351,80 +362,61 @@ Error generating stack: `+a.message+`
     new MutationObserver(function () {
       if (pending) return;
       pending = true;
-      setTimeout(function () { pending = false; applyProfile(); }, 120);
+      setTimeout(function () { pending = false; applyProfile(); }, 150);
     }).observe(document.body, { childList: true, subtree: true, characterData: true });
   }
 
-  /* ---- gate the login button and the account switch ---- */
+  /* ---- 4. refresh the profile from the worker once per load ---- */
+  if (token()) {
+    fetch(API + '/v1/me', { headers: { authorization: 'Bearer ' + token() } })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && d.ok && d.user) sessionStorage.setItem(USER, JSON.stringify(d.user));
+        else if (d && d.error === 'unauthorized') sessionStorage.removeItem(SESSION);
+      })
+      .catch(function () {});
+  }
+
+  function fail(reason) {
+    var bar = document.createElement('div');
+    bar.setAttribute('dir', 'rtl');
+    bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;padding:10px 14px;' +
+      'background:#7f1d1d;color:#fff;font:14px/1.6 system-ui,sans-serif;text-align:center';
+    bar.textContent = 'تعذر إكمال تسجيل الدخول (' + reason + ')';
+    document.body.appendChild(bar);
+  }
+
+  /* ---- 5. buttons ---- */
   document.addEventListener('click', function (e) {
-    var el = e.target.closest ? e.target.closest('button,a,[role="button"],[data-act]') : null;
+    var el = e.target.closest ? e.target.closest('button,a,[role="button"]') : null;
     if (!el) return;
     var label = (el.innerText || '').trim();
 
     if (/تبديل الحساب|Switch Account/.test(label)) {
       e.preventDefault();
-      window.location.href = ACCOUNTS;
+      location.href = 'https://account.core.kz.ci/#/login';
       return;
     }
-
+    if (/^(خروج|تسجيل الخروج|Log ?out)$/i.test(label) && token()) {
+      e.preventDefault();
+      fetch(API + '/v1/auth/logout', { method: 'POST', headers: { authorization: 'Bearer ' + token() } })
+        .catch(function () {})
+        .then(function () {
+          sessionStorage.removeItem(SESSION);
+          sessionStorage.removeItem(USER);
+          location.href = '/';
+        });
+      return;
+    }
     if (!LOGIN.test(label)) return;
-    if (sessionStorage.getItem(FLAG) === '1') return;
+    if (token()) return;
     e.preventDefault();
     e.stopPropagation();
-    var state = Math.random().toString(36).slice(2) + Date.now().toString(36);
-    sessionStorage.setItem('__core_state', state);
-    window.location.href = AUTHORIZE +
-      '?client_id=' + encodeURIComponent(CLIENT_ID) +
-      '&redirect_uri=' + encodeURIComponent(REDIRECT) +
-      '&response_type=code&scope=' + encodeURIComponent('openid profile') +
-      '&state=' + encodeURIComponent(state);
+    location.href = API + '/auth/start?next=' + encodeURIComponent('/');
   }, true);
 
-  /* ---- finish the callback ---- */
-  function finish() {
-    var params = new URLSearchParams(window.location.search);
-    var code = params.get('code');
-    var state = params.get('state');
-    var expected = sessionStorage.getItem('__core_state');
-    if (state && expected && state !== expected) {
-      document.documentElement.setAttribute('data-auth', 'state_mismatch');
-      return;
-    }
-    document.documentElement.setAttribute('data-auth', 'exchanging');
-    fetch(API + '/v1/auth/exchange', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ code: code, redirect_uri: REDIRECT })
-    }).then(function (r) { return r.json(); }).then(function (data) {
-      if (!data || !data.ok) {
-        document.documentElement.setAttribute('data-auth', 'failed');
-        return;
-      }
-      sessionStorage.setItem(FLAG, '1');
-      sessionStorage.setItem('__core_token', data.access_token || '');
-      sessionStorage.setItem(USER, JSON.stringify(data.user || {}));
-      document.documentElement.setAttribute('data-auth', 'ok');
-      history.replaceState({}, '', '/');
-      var tries = 0;
-      var iv = setInterval(function () {
-        var btn = [].slice.call(document.querySelectorAll('button,a,[role="button"]'))
-          .filter(function (b) { return LOGIN.test((b.innerText || '').trim()); })[0];
-        if (btn) { clearInterval(iv); btn.click(); }
-        else if (++tries > 40) { clearInterval(iv); window.location.replace('/'); }
-      }, 200);
-    }).catch(function () {
-      document.documentElement.setAttribute('data-auth', 'error');
-    });
-  }
-
-  if (window.location.pathname.indexOf('/auth/callback') === 0 ||
-      new URLSearchParams(window.location.search).has('code')) {
-    finish();
-  } else if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', watch);
-  } else {
-    watch();
-  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch);
+  else watch();
 })();
 
 </script>
