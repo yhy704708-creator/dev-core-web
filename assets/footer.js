@@ -1,76 +1,40 @@
-/* Dev Core — glass footer. Collapsed by default; the strip opens the rest.
-   Every link points at the real Core site. */
+/* Dev Core — page footer. Links go to the real Core site. */
 (function () {
   var CORE = 'https://core.kz.ci/';
-
   var LINKS = [
-    { ar: 'عن Core', href: CORE + '#/about' },
-    { ar: 'التطبيقات', href: CORE + '#/apps' },
-    { ar: 'المطورين', href: CORE + '#/developers' },
-    { ar: 'استكشف', href: CORE + '#/search' },
-    { ar: 'الخصوصية', href: CORE + '#/privacy' },
-    { ar: 'خيارات الخصوصية', href: CORE + '#/choices' }
+    ['عن Core', '#/about'], ['About Core', '#/about'],
+    ['التطبيقات', '#/apps'], ['المطورين', '#/developers'],
+    ['الخصوصية', '#/privacy'], ['خيارات الخصوصية', '#/choices']
   ];
   var SOON = ['Core Stream', 'Core Storage', 'Core Search'];
 
   function build() {
     if (document.getElementById('dcFooter')) return;
-
-    var root = document.createElement('div');
-    root.id = 'dcFooter';
-
-    var bar = document.createElement('div');
-    bar.className = 'bar';
-
-    var top = document.createElement('div');
-    top.className = 'top';
-    top.setAttribute('role', 'button');
-    top.setAttribute('tabindex', '0');
-    top.setAttribute('aria-expanded', 'false');
-    top.innerHTML = '<span class="dot"></span><span>عن Core</span>' +
-      '<span class="chev">⌃</span>';
-
-    var body = document.createElement('div');
-    body.className = 'body';
-
-    var grid = document.createElement('div');
-    grid.className = 'grid';
-
-    LINKS.forEach(function (l) {
-      var a = document.createElement('a');
-      a.href = l.href;
-      a.textContent = l.ar;
-      a.rel = 'noopener';
-      grid.appendChild(a);
-    });
-
-    var sep = document.createElement('div');
-    sep.className = 'sep';
-    grid.appendChild(sep);
-
-    SOON.forEach(function (name) {
-      var s = document.createElement('span');
-      s.className = 'soon';
-      s.innerHTML = '<span>' + name + '</span><span class="tag">قريبًا</span>';
-      grid.appendChild(s);
-    });
-
-    body.appendChild(grid);
-    bar.appendChild(top);
-    bar.appendChild(body);
-    root.appendChild(bar);
-    document.body.appendChild(root);
-
-    function toggle(open) {
-      var next = open === undefined ? !root.classList.contains('open') : open;
-      root.classList.toggle('open', next);
-      top.setAttribute('aria-expanded', String(next));
-    }
-
-    top.addEventListener('click', function () { toggle(); });
-    top.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
-    });
+    var l = '';
+    try { l = localStorage.getItem('lang') || ''; } catch (e) {}
+    if (!l) l = document.documentElement.lang || 'en';
+    var ar = String(l).toLowerCase().indexOf('ar') === 0;
+    var f = document.createElement('footer');
+    f.id = 'dcFooter';
+    f.innerHTML =
+      '<div class="in">' +
+        '<div class="brand"><span class="dot"></span><span>Dev Core</span></div>' +
+        '<nav>' +
+          (ar
+            ? '<a href="' + CORE + '#/about">عن Core</a><a href="' + CORE + '#/apps">التطبيقات</a>' +
+              '<a href="' + CORE + '#/developers">المطورين</a><a href="' + CORE + '#/privacy">الخصوصية</a>' +
+              '<a href="' + CORE + '#/choices">خيارات الخصوصية</a>'
+            : '<a href="' + CORE + '#/about">About Core</a><a href="' + CORE + '#/apps">Apps</a>' +
+              '<a href="' + CORE + '#/developers">Developers</a><a href="' + CORE + '#/privacy">Privacy</a>' +
+              '<a href="' + CORE + '#/choices">Privacy choices</a>') +
+        '</nav>' +
+        '<div class="soon">' + SOON.map(function (s) {
+          return '<span>' + s + '<i>' + (ar ? 'قريبًا' : 'Soon') + '</i></span>';
+        }).join('') + '</div>' +
+        '<div class="legal">© ' + new Date().getFullYear() + ' Dev Core · ' +
+          (ar ? 'جزء من منظومة Core' : 'Part of the Core ecosystem') + '</div>' +
+      '</div>';
+    document.body.appendChild(f);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);

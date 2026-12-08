@@ -1,0 +1,59 @@
+/* Dev Core — first run. Takes the whole screen; it is the page, not a layer over it. */
+html.dc-onboarding,body.dc-onboarding{overflow:hidden}
+body.dc-onboarding #root{display:none}
+#dcOnb{
+  position:fixed;inset:0;z-index:9990;overflow:auto;direction:rtl;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;
+  color:#fff;background:#07060f;isolation:isolate;
+}
+#dcOnb .aura{position:fixed;inset:-20%;z-index:-1;filter:blur(90px);opacity:.85}
+#dcOnb .aura b{position:absolute;display:block;border-radius:50%;mix-blend-mode:screen;animation:dcDrift 16s ease-in-out infinite}
+#dcOnb .aura b:nth-child(1){width:52vw;height:52vw;left:2%;top:6%;background:#5b2bff;animation-delay:0s}
+#dcOnb .aura b:nth-child(2){width:46vw;height:46vw;right:0%;top:26%;background:#00d4ff;animation-delay:-5s}
+#dcOnb .aura b:nth-child(3){width:40vw;height:40vw;left:24%;bottom:-6%;background:#ff2fa0;animation-delay:-9s}
+@keyframes dcDrift{0%,100%{transform:translate3d(0,0,0) scale(1)}33%{transform:translate3d(6%,-7%,0) scale(1.18)}66%{transform:translate3d(-5%,5%,0) scale(.92)}}
+#dcOnb .grid-bg{position:fixed;inset:0;z-index:-1;opacity:.22;
+  background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);
+  background-size:44px 44px;mask-image:radial-gradient(circle at 50% 40%,#000 20%,transparent 78%)}
+#dcOnb .shell{min-height:100%;display:flex;flex-direction:column;padding:20px 20px 36px;max-width:680px;margin:0 auto;box-sizing:border-box}
+#dcOnb .bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
+#dcOnb .mark{display:flex;align-items:center;gap:9px;font-weight:800;font-size:14px;letter-spacing:.2px;opacity:.9}
+#dcOnb .mark .sq{width:22px;height:22px;border-radius:7px;background:conic-gradient(from 210deg,#7c5cff,#22d3ee,#ff2fa0,#7c5cff)}
+#dcOnb .skip{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:#fff;
+  padding:9px 18px;border-radius:999px;font-size:13px;font-weight:700;cursor:pointer;backdrop-filter:blur(10px)}
+#dcOnb .skip:hover{background:rgba(255,255,255,.13)}
+#dcOnb .stage{flex:1;display:flex;flex-direction:column;justify-content:center;animation:dcIn .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes dcIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#dcOnb h1{font-size:clamp(26px,7vw,38px);line-height:1.25;margin:0 0 8px;font-weight:900;letter-spacing:-.8px}
+#dcOnb .lede{font-size:15px;line-height:1.7;opacity:.62;margin:0 0 26px;max-width:46ch}
+#dcOnb .cards{display:grid;gap:12px}
+#dcOnb .card{position:relative;display:flex;align-items:center;gap:14px;padding:17px 18px;border-radius:18px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);cursor:pointer;
+  transition:transform .16s,border-color .16s,background .16s,box-shadow .16s;text-align:start;color:#fff;font:inherit;font-weight:700;font-size:16px}
+#dcOnb .card:hover{background:rgba(255,255,255,.09);transform:translateY(-1px)}
+#dcOnb .card.on{background:rgba(124,92,255,.2);border-color:#8f7dff;box-shadow:0 0 0 1px #8f7dff inset,0 14px 40px -12px rgba(124,92,255,.75)}
+#dcOnb .card .ic{width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:grid;place-items:center;
+  background:rgba(255,255,255,.09);font-size:18px}
+#dcOnb .card.on .ic{background:rgba(255,255,255,.18)}
+#dcOnb .card .chk{margin-inline-start:auto;opacity:0;transition:opacity .16s;font-size:15px}
+#dcOnb .card.on .chk{opacity:1}
+#dcOnb .other-in{width:100%;box-sizing:border-box;margin-top:10px;padding:14px 16px;border-radius:14px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:#fff;font:inherit;font-size:15px}
+#dcOnb .other-in::placeholder{color:rgba(255,255,255,.35)}
+#dcOnb .cta{width:100%;margin-top:26px;padding:17px;border-radius:16px;border:0;cursor:pointer;
+  font:inherit;font-size:16px;font-weight:900;color:#0a0714;
+  background:linear-gradient(120deg,#c8b8ff,#7de3ff 55%,#ffb0e8);
+  box-shadow:0 18px 44px -16px rgba(140,120,255,.9);transition:transform .15s,opacity .2s}
+#dcOnb .cta:hover{transform:translateY(-1px)}
+#dcOnb .cta[disabled]{opacity:.3;cursor:not-allowed;box-shadow:none;transform:none}
+#dcOnb .hero{text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:62vh}
+#dcOnb .hero h2{font-size:clamp(30px,9vw,46px);line-height:1.2;margin:0 0 16px;font-weight:900;letter-spacing:-1px;
+  background:linear-gradient(115deg,#d9ccff,#7de3ff 40%,#ff9ae0 80%);-webkit-background-clip:text;background-clip:text;color:transparent}
+#dcOnb .hero p{font-size:16px;line-height:1.85;opacity:.7;max-width:44ch;margin:0 0 32px}
+#dcOnb .hero .cta{max-width:340px}
+#dcNeon{position:fixed;inset:0;z-index:9991;background:#05030c;overflow:hidden;display:grid;place-items:center}
+#dcNeon b{position:absolute;border-radius:50%;filter:blur(80px);opacity:.85;animation:dcDrift 10s ease-in-out infinite}
+#dcNeon .word{position:relative;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  font-weight:900;font-size:clamp(24px,7vw,40px);color:#fff;text-align:center;padding:0 24px;direction:rtl;
+  text-shadow:0 0 40px rgba(160,140,255,.8)}
+@media(min-width:720px){#dcOnb .cards{grid-template-columns:1fr 1fr}}
