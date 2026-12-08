@@ -104,7 +104,13 @@
 
     if (/تبديل الحساب|Switch Account/.test(label)) {
       e.preventDefault();
-      location.href = 'https://account.core.kz.ci/#/login';
+      // Core keeps the accounts on this device; picking one comes straight back here.
+      fetch(API + '/v1/auth/switch')
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          location.href = (d && d.ok && d.url) ? d.url : 'https://account.core.kz.ci/#/accounts';
+        })
+        .catch(function () { location.href = 'https://account.core.kz.ci/#/accounts'; });
       return;
     }
     if (/^(خروج|تسجيل الخروج|Log ?out)$/i.test(label) && token()) {
