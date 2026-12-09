@@ -143,7 +143,7 @@
     if (token()) return;
     e.preventDefault();
     e.stopPropagation();
-    location.href = API + '/auth/start?next=' + encodeURIComponent('/');
+    location.href = API + '/auth/start?intent=1&next=' + encodeURIComponent('/');
   }, true);
 
   /* ---- 6. no automatic entry ----

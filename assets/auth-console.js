@@ -436,7 +436,7 @@
       if (sessionStorage.getItem('__core_silent') === '1') return false;
       sessionStorage.setItem('__core_silent', '1');
     } catch (e) {}
-    location.replace(API + '/auth/start?next=/auth/&prompt=none');
+    location.replace(API + '/auth/start?intent=1&next=/auth/&prompt=none');
     return true;
   }
 
@@ -446,11 +446,11 @@
     if (!token()) {
       if (sessionStorage.getItem('__dc_auth_try') !== '1') {
         sessionStorage.setItem('__dc_auth_try', '1');
-        location.replace(API + '/auth/start?next=/auth/');
+        location.replace(API + '/auth/start?intent=1&next=/auth/');
         return;
       }
       app.innerHTML = '<div style="min-height:100vh;display:grid;place-items:center;color:#8b94a7;font:14px system-ui;text-align:center;padding:24px">' +
-        'الدخول لم يكتمل. <a href="' + API + '/auth/start?next=/auth/" style="color:#7aa2ff">جرّب تاني</a></div>';
+        'الدخول لم يكتمل. <a href="' + API + '/auth/start?intent=1&next=/auth/" style="color:#7aa2ff">جرّب تاني</a></div>';
       return;
     }
     sessionStorage.removeItem('__dc_auth_try');
