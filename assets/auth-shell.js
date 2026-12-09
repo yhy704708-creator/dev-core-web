@@ -51,9 +51,8 @@
   });
 
   function sync() {
-    var flagged = false;
-    try { flagged = sessionStorage.getItem('dcAuthOpen') === '1'; } catch (e) {}
-    if (location.hash.indexOf('#/auth') === 0 || flagged) {
+    // only an explicit #/auth link opens the screen, never a flag left from a past visit
+    if (location.hash.indexOf('#/auth') === 0) {
       open();
     }
     else {

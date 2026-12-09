@@ -146,46 +146,9 @@
     location.href = API + '/auth/start?next=' + encodeURIComponent('/');
   }, true);
 
-  /* ---- 6. a signed-in visitor goes straight in, never through the landing ---- */
-  function byText(re) {
-    var all = document.querySelectorAll('button,a,[role="button"]');
-    for (var i = 0; i < all.length; i++) {
-      var t = (all[i].textContent || '').trim();
-      if (re.test(t)) return all[i];
-    }
-    return null;
-  }
-
-  var entering = false;
-  function enterApp() {
-    if (!token() || entering) return;
-    entering = true;
-    verifySession().then(function (ok) {
-      if (!ok) { entering = false; return; }             // dead session: stay on the site
-      runEnter();
-    });
-  }
-
-  function runEnter() {
-    var step = 0;
-    var iv = setInterval(function () {
-      step++;
-      if (step > 40) { clearInterval(iv); entering = false; return; }
-      if (document.getElementById('dcOnb')) return;           // onboarding owns the screen
-      var body = document.body.innerText || '';
-
-      if (/مرحباً بعودتك|Welcome back/.test(body)) {
-        var go = byText(/المتابعة باستخدام كور|Continue with Core/);
-        if (go) { go.click(); }
-        return;
-      }
-      var start = byText(/ابدأ الآن|Get started/);
-      if (start) { start.click(); return; }
-      clearInterval(iv);                                       // already inside
-      entering = false;
-    }, 250);
-  }
-  window.dcEnterApp = enterApp;
+  /* ---- 6. no automatic entry ----
+     Nobody is pushed anywhere on load. A signed-in visitor stays on the site and
+     goes inside by clicking, exactly like everyone else. */
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch);
   else watch();

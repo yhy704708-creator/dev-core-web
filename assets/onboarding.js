@@ -253,7 +253,6 @@
     if (root) root.remove();
     document.body.classList.remove('dc-onboarding');
     sessionStorage.setItem(DONE, '1');
-    if (window.dcEnterApp) setTimeout(window.dcEnterApp, 60);
   }
 
   function shouldShow() {
@@ -275,7 +274,6 @@
   function boot() {
     shouldShow().then(function (show) {
       if (show) { open(); return; }
-      if (window.dcEnterApp) setTimeout(window.dcEnterApp, 60);
     });
   }
 
