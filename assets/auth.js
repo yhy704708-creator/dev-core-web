@@ -78,16 +78,29 @@
     }).observe(document.body, { childList: true, subtree: true, characterData: true });
   }
 
-  /* ---- 4. refresh the profile from the worker once per load ---- */
-  if (token()) {
-    fetch(API + '/v1/me', { headers: { authorization: 'Bearer ' + token() } })
+  /* ---- 4. one real check with the worker: is this session still alive? ---- */
+  /* A session left over from an old visit must never push anyone into a sign-in
+     screen. Only a session the worker still accepts counts as signed in. */
+  var verified = null;
+  function verifySession() {
+    if (!token()) return Promise.resolve(false);
+    if (verified) return verified;
+    verified = fetch(API + '/v1/me', { headers: { authorization: 'Bearer ' + token() } })
       .then(function (r) { return r.json(); })
       .then(function (d) {
-        if (d && d.ok && d.user) sessionStorage.setItem(USER, JSON.stringify(d.user));
-        else if (d && d.error === 'unauthorized') sessionStorage.removeItem(SESSION);
+        if (d && d.ok && d.user) { sessionStorage.setItem(USER, JSON.stringify(d.user)); return true; }
+        if (d && d.error === 'unauthorized') {
+          sessionStorage.removeItem(SESSION);
+          try { localStorage.removeItem(SESSION); } catch (e) {}
+          sessionStorage.removeItem(USER);
+          return false;
+        }
+        return true;                                   // network hiccup: keep the visitor signed in
       })
-      .catch(function () {});
+      .catch(function () { return true; });
+    return verified;
   }
+  window.dcVerifySession = verifySession;
 
   function fail(reason) {
     var bar = document.createElement('div');
@@ -147,6 +160,13 @@
   function enterApp() {
     if (!token() || entering) return;
     entering = true;
+    verifySession().then(function (ok) {
+      if (!ok) { entering = false; return; }             // dead session: stay on the site
+      runEnter();
+    });
+  }
+
+  function runEnter() {
     var step = 0;
     var iv = setInterval(function () {
       step++;
