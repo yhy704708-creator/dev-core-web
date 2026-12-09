@@ -438,22 +438,19 @@
   }
 
   function render() {
+    // Every page in DevCore sits behind the Core account, so this one does too:
+    // no session means we hand straight over to the sign-in, never a page of our own.
     if (!token()) {
-      var asked = new URLSearchParams(location.hash.replace(/^#/, '')).get('auth') === 'login_required';
-      if (!asked && silentAttempt()) {
-        app.innerHTML = '<div style="min-height:100vh;display:grid;place-items:center;color:#8b94a7;font:14px system-ui">بنحضّر مساحتك…</div>';
+      if (sessionStorage.getItem('__dc_auth_try') !== '1') {
+        sessionStorage.setItem('__dc_auth_try', '1');
+        location.replace(API + '/auth/start?next=/auth/');
         return;
       }
-      app.innerHTML = '<div style="min-height:100vh;display:grid;place-items:center;padding:24px">' +
-        '<div class="ac-panel" style="max-width:440px;text-align:center">' +
-        '<h2>مشاريعك في مصادقة Core</h2>' +
-        '<p class="lead">دي صفحة من صفحات DevCore: بتعمل فيها مشاريعك وتظبط الصلاحيات. ' +
-        'محتاجين نعرف حسابك بس عشان نعرض مشاريعك إنت.</p>' +
-        '<a class="ac-btn primary" href="' + API + '/auth/start?next=/auth/">تسجيل الدخول</a>' +
-        '<a class="ac-btn ghost" href="/">رجوع إلى DevCore</a></div></div>';
+      app.innerHTML = '<div style="min-height:100vh;display:grid;place-items:center;color:#8b94a7;font:14px system-ui;text-align:center;padding:24px">' +
+        'الدخول لم يكتمل. <a href="' + API + '/auth/start?next=/auth/" style="color:#7aa2ff">جرّب تاني</a></div>';
       return;
     }
-
+    sessionStorage.removeItem('__dc_auth_try');
     var r = route();
     var html;
     if (r.indexOf('/p/') === 0) html = viewProject(r.slice(3));

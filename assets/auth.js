@@ -8,7 +8,7 @@
   var USER = '__core_user';
   var LOGIN = /المتابعة باستخدام كور|تسجيل الدخول/;
 
-  function token() { return sessionStorage.getItem(SESSION) || ''; }
+  function token() { return sessionStorage.getItem(SESSION) || localStorage.getItem(SESSION) || ''; }
   function profile() {
     try { return JSON.parse(sessionStorage.getItem(USER) || 'null'); } catch (e) { return null; }
   }
@@ -29,10 +29,12 @@
   var hash = new URLSearchParams(location.hash.replace(/^#/, ''));
   if (hash.get('session')) {
     sessionStorage.setItem(SESSION, hash.get('session'));
+    try { localStorage.setItem(SESSION, hash.get('session')); } catch (e) {}
     history.replaceState({}, '', location.pathname);
   }
   if (hash.get('auth')) {
     sessionStorage.removeItem(SESSION);
+    try { localStorage.removeItem(SESSION); } catch (e) {}
     fail(hash.get('auth') + (hash.get('reason') ? ': ' + hash.get('reason') : ''));
     history.replaceState({}, '', '/');
   }
