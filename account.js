@@ -1,4 +1,4 @@
-// Core Stream — account pages: menu, your data, connections, sign out.
+// Core Stream — account pages: menu, your data, sign out.
 (function () {
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -28,7 +28,6 @@
         <span><b>${esc(u.name || '—')}</b><span>${esc(u.email || '')}</span></span></div>
       <div class="ac-list">
         ${card('data', ICON.user, 'بياناتك', 'الاسم والبريد ونوع الحساب')}
-        ${card('connect', ICON.link, 'الاتصال', 'Google Drive و YouTube وحالة الربط')}
         ${card('docs', ICON.book || ICON.user, 'التوثيق', 'طريقة الاستخدام والمفاتيح وأمثلة كود')}
         ${card('out', ICON.out, 'تسجيل الخروج', 'الخروج من هذا الجهاز')}
       </div>`;
@@ -52,26 +51,6 @@
     body().innerHTML = `<div class="ac-panel">${rows.map(([k, v]) => `<div class="ac-row"><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>`;
   }
 
-  async function pageConnect() {
-    setTitle('الاتصال');
-    showBack(true);
-    body().innerHTML = '<p class="ac-empty">بنجهز…</p>';
-    const u = me() || {};
-    const items = [
-      { name: 'Core Account', on: true, note: 'الحساب اللي بتسجل بيه', act: null },
-      { name: 'Google Drive و Sheets', on: !!u.googleDriveConnected, note: 'تخزين الملفات والجداول', act: 'drive' },
-      { name: 'YouTube', on: !!u.googleYoutubeConnected, note: 'رفع الفيديوهات كـ unlisted', act: 'youtube' },
-    ];
-    body().innerHTML = `<div class="ac-panel">${items.map((i) => `
-      <div class="ac-row"><span>${i.name}<em>${i.note}</em></span>
-        <b class="${i.on ? 'on' : 'off'}">${i.on ? 'متصل' : 'غير متصل'}</b>
-        ${i.act && !i.on ? `<button class="btn ghost ac-conn" data-conn="${i.act}">اربط</button>` : ''}
-      </div>`).join('')}</div>`;
-    body().querySelectorAll('[data-conn]').forEach((b) => (b.onclick = () => {
-      location.href = `https://dev-core-api.devcore228.workers.dev/v1/google/start?kind=${b.dataset.conn}`;
-    }));
-  }
-
   function pageOut() {
     setTitle('تسجيل الخروج');
     showBack(true);
@@ -89,7 +68,6 @@
 
   function open(kind) {
     if (kind === 'data') return pageData();
-    if (kind === 'connect') return pageConnect();
     if (kind === 'out') return pageOut();
     return menu();
   }

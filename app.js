@@ -182,8 +182,6 @@ function route(me) {
   const next = me.next || 'ready';
   if (next === 'role') return onboardRole();
   if (next === 'scope') return onboardScope();
-  if (next === 'auth-drive') return onboardConsent('drive');
-  if (next === 'auth-youtube') return onboardConsent('youtube');
   return enterApp();
 }
 
@@ -239,7 +237,7 @@ function onboardScope() {
   stepBar(3);
   $('#onboard-body').innerHTML = `
     <h2>هترفع إيه؟</h2>
-    <p class="lead">ده بيحدد الصلاحيات اللي هنطلبها من Google.</p>
+    <p class="lead">ده بيحدد نوع الملفات اللي هتشتغل عليها.</p>
     <div class="choices" id="scope-choices">
       <button class="choice" data-scope="videos"><span class="em">▶</span><span><b>فيديوهات بس</b><span>ترفع فيديو على YouTube وترجعلك روابط جاهزة</span></span></button>
       <button class="choice" data-scope="all"><span class="em">▤</span><span><b>فيديوهات + صور + PDF + أي ملف</b><span>الفيديو على YouTube، وباقي الملفات على Drive</span></span></button>
@@ -261,44 +259,6 @@ function onboardScope() {
       user = fresh;
       renderUser();
       route(fresh);
-    } catch (e) { toast(e.message); }
-  };
-}
-
-const CONSENT = {
-  drive: {
-    title: 'تفويض Drive و Sheets',
-    lead: 'عشان نحفظ ملفاتك وصورك في مجلد خاص بالتطبيق، ونكتب في الجداول اللي تطلبها.',
-    items: [['Drive', 'الملفات اللي التطبيق عملها بس'], ['Sheets', 'قراءة وكتابة الجداول'], ['حسابك', 'الاسم والبريد']],
-    button: 'افتح شاشة الموافقة',
-    step: 'drive',
-  },
-  youtube: {
-    title: 'تفويض YouTube',
-    lead: 'عشان نرفع الفيديو على قناتك بحالة غير مدرج، ونقرأ حالته بس.',
-    items: [['رفع الفيديو', 'يترفع غير مدرج ومش في البحث'], ['حالة الفيديو', 'العنوان والمدة والخصوصية']],
-    button: 'افتح شاشة الموافقة',
-    step: 'youtube',
-  },
-};
-
-function onboardConsent(kind) {
-  stepBar(4);
-  const cfg = CONSENT[kind] || CONSENT.youtube;
-  $('#onboard-body').innerHTML = `
-    <h2>${cfg.title}</h2>
-    <p class="lead">${cfg.lead}</p>
-    <div class="choices">
-      ${cfg.items.map(([b, s]) => `<div class="choice" style="cursor:default"><span class="em">✓</span><span><b>${b}</b><span>${s}</span></span></div>`).join('')}
-    </div>
-    <button class="btn primary lg" id="consent-go">${cfg.button}</button>
-    <p class="fine">بياناتك بتتخزن مشفّرة، ومفيش بيع ولا إعلانات. <a href="/privacy" target="_blank" rel="noopener">سياسة الخصوصية</a></p>`;
-
-  $('#consent-go').onclick = async () => {
-    try {
-      const { ticket } = await api('/v1/google/ticket', { method: 'POST' });
-      const q = kind === 'youtube' ? '&step=youtube' : '&step=drive';
-      location.href = `${API}/v1/google/connect?t=${encodeURIComponent(ticket)}${q}`;
     } catch (e) { toast(e.message); }
   };
 }
