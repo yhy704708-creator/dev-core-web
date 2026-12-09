@@ -1,8 +1,8 @@
 /* Core Auth — the console where a developer registers projects with Core. */
 (function () {
-  var API = 'https://dev-core-api.devcore228.workers.dev';
-  var SESSION = '__core_session';
-  var USER = '__core_user';
+  var API = window.DC.API;
+  var SESSION = window.DC.SESSION;
+  var USER = window.DC.USER;
   var app = document.getElementById('acApp');
   if (!app) { app = document.createElement('div'); app.id = 'acApp'; app.className = 'ac-app'; document.body.appendChild(app); }
 
@@ -41,10 +41,7 @@
     var h = new URLSearchParams(location.hash.replace(/^#/, ''));
     var t = h.get('session');
     if (!t) return;
-    try {
-      sessionStorage.setItem('__core_session', t);
-      localStorage.setItem('__core_session', t);
-    } catch (e) {}
+    try { window.DC.setSession(t); } catch (e) {}
     history.replaceState({}, '', location.pathname + '#/auth/home');
   })();
 

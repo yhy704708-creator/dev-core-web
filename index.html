@@ -1,28 +1,175 @@
 <!DOCTYPE html>
 <html lang="en" class="dark">
   <head>
-    
-    
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>DevCore</title>
-    
-    <link rel="stylesheet" href="/assets/app.css?v=24">
-    <link rel="stylesheet" href="/assets/footer.css?v=24">
-    <link rel="stylesheet" href="/assets/onboarding.css?v=24">
-  <link rel="stylesheet" href="/assets/auth-console.css?v=24" />
+
+    <title>DevCore — ابنِ، انشر، توسّع | منصة المطورين من منظومة كور</title>
+    <meta name="description" content="ديف كور (DevCore) منصة المطورين للويب الحديث من منظومة كور: استضافة، تطبيقات، ومكتبة دمج، ومركز مطورين — كل ما تحتاجه لبناء موقعك ونشره وتوسيعه." />
+    <link rel="canonical" href="https://dev.core.kz.ci/" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#0b0b0d" />
+    <link rel="alternate" hreflang="ar" href="https://dev.core.kz.ci/" />
+    <link rel="alternate" hreflang="x-default" href="https://dev.core.kz.ci/" />
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ديف كور" />
+    <meta property="og:locale" content="ar_EG" />
+    <meta property="og:title" content="DevCore — ابنِ، انشر، توسّع" />
+    <meta property="og:description" content="منصة المطورين للويب الحديث من منظومة كور: استضافة، تطبيقات، مكتبة دمج، ومركز مطورين." />
+    <meta property="og:url" content="https://dev.core.kz.ci/" />
+    <meta property="og:image" content="https://dev.core.kz.ci/assets/og-cover.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ديف كور — منصة المطورين للويب الحديث" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="DevCore — ابنِ، انشر، توسّع" />
+    <meta name="twitter:description" content="منصة المطورين للويب الحديث من منظومة كور." />
+    <meta name="twitter:image" content="https://dev.core.kz.ci/assets/og-cover.png" />
+
+    <!-- Where the API lives: read by assets/js/core.js (single source of truth). -->
+    <meta name="devcore:api" content="https://dev-core-api.devcore228.workers.dev" />
+    <link rel="preconnect" href="https://dev-core-api.devcore228.workers.dev" crossorigin />
+
+    <link rel="stylesheet" href="/assets/app.css?v=25">
+    <link rel="stylesheet" href="/assets/footer.css?v=25">
+    <link rel="stylesheet" href="/assets/onboarding.css?v=25">
+  <link rel="stylesheet" href="/assets/auth-console.css?v=25" />
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://dev.core.kz.ci/#organization",
+          "name": "ديف كور",
+          "alternateName": "DevCore",
+          "url": "https://dev.core.kz.ci/",
+          "description": "منصة المطورين للويب الحديث التابعة لمنظومة كور.",
+          "parentOrganization": { "@type": "Organization", "name": "كور", "url": "https://core.kz.ci/" }
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://dev.core.kz.ci/#website",
+          "url": "https://dev.core.kz.ci/",
+          "name": "ديف كور",
+          "alternateName": "DevCore",
+          "inLanguage": "ar",
+          "publisher": { "@id": "https://dev.core.kz.ci/#organization" }
+        },
+        {
+          "@type": "SoftwareApplication",
+          "@id": "https://dev.core.kz.ci/#app",
+          "name": "ديف كور",
+          "alternateName": "DevCore",
+          "applicationCategory": "DeveloperApplication",
+          "operatingSystem": "Web",
+          "url": "https://dev.core.kz.ci/",
+          "inLanguage": "ar",
+          "description": "منصة لبناء المواقع ونشرها وربط التطبيقات بمصادقة كور، مع مركز مطورين ومكتبة دمج.",
+          "publisher": { "@id": "https://dev.core.kz.ci/#organization" },
+          "featureList": [
+            "استضافة المواقع",
+            "بيئة بدون خادم",
+            "قواعد بيانات",
+            "مصادقة كور",
+            "تكامل الذكاء الاصطناعي",
+            "مركز المطورين"
+          ]
+        }
+      ]
+    }
+    </script>
 </head>
   <body>
-    <div id="root"></div>
-  
+    <div id="root">
+      <!--
+        Prerendered content for crawlers and for visitors with JavaScript off.
+        The app mounts into #root and replaces this block, so what people see is
+        unchanged; this only guarantees the page is never an empty shell.
+      -->
+      <div id="seo-shell" dir="rtl" lang="ar">
+        <header>
+          <p><strong>&lt;/&gt; ديف كور</strong> — جزء من منظومة كور</p>
+          <nav aria-label="التنقل الرئيسي">
+            <a href="/#about">عن كور</a>
+            <a href="/#apps">التطبيقات</a>
+            <a href="/#updates">التحديثات</a>
+            <a href="/#explore-core">استكشف كور</a>
+            <a href="/#explore-devcore">استكشف ديف كور</a>
+            <a href="/#developers">المطورون</a>
+            <a href="/#dev-center">مركز المطورين</a>
+            <a href="/#library">دمج المكتبة</a>
+          </nav>
+        </header>
 
-<script src="/assets/shim.js?v=24"></script>
-<script src="/assets/console.js?v=24"></script>
-<script type="module" crossorigin src="/assets/app.js?v=24"></script>
-<script src="/assets/auth.js?v=24"></script>
-<script src="/assets/onboarding.js?v=24"></script>
-<script src="/assets/auth-shell.js?v=24"></script>
-<script src="/assets/auth-console.js?v=24"></script>
-<script src="/assets/footer.js?v=24"></script>
+        <main>
+          <h1>ابنِ. انشر. توسّع.</h1>
+          <p>منصة المطورين للويب الحديث.</p>
+          <p><a href="/#start">ابدأ الآن</a> · <a href="/#explore-core">اكتشف كور</a></p>
+
+          <section id="about">
+            <h2>عن ديف كور</h2>
+            <p>ديف كور هي منصة المطورين في منظومة كور: تبني موقعك، تنشره، وتربطه بمصادقة كور بحساب واحد.</p>
+          </section>
+
+          <section id="apps">
+            <h2>التطبيقات</h2>
+            <p>أنشئ تطبيقاتك وأدرها من لوحة واحدة، مع عملاء OAuth وروابط إعادة توجيه وصلاحيات مضبوطة.</p>
+          </section>
+
+          <section id="developers">
+            <h2>المطورون</h2>
+            <p>مركز المطورين، مكتبة الدمج، ووثائق الواجهات البرمجية — كل ما تحتاجه للبدء بسرعة.</p>
+          </section>
+
+          <section id="updates">
+            <h2>التحديثات</h2>
+            <p>نتابع معك كل جديد في المنصة والمنظومة.</p>
+          </section>
+        </main>
+
+        <footer>
+          <p>
+            <a href="/#privacy">الخصوصية</a> ·
+            <a href="/#terms">شروط الاستخدام</a> ·
+            <a href="/#trademarks">العلامات التجارية</a> ·
+            <a href="/#contact">تواصل مع كور</a>
+          </p>
+          <p>© كور 2026</p>
+        </footer>
+      </div>
+      <style>
+        /* Scoped to the prerender only: it is removed the moment the app mounts. */
+        #seo-shell {
+          max-width: 62rem;
+          margin-inline: auto;
+          padding: 3rem 1.25rem 4rem;
+          background: #0b0b0d;
+          color: #f5f7fa;
+          font-family: "Segoe UI", "Noto Sans Arabic", system-ui, sans-serif;
+          line-height: 1.8;
+        }
+        #seo-shell h1 { font-size: clamp(2rem, 6vw, 3.4rem); margin: 1.5rem 0 .5rem; }
+        #seo-shell h2 { font-size: 1.15rem; margin-top: 2rem; }
+        #seo-shell p { color: #b9c2cf; }
+        #seo-shell a { color: #36e0d1; text-decoration: none; }
+        #seo-shell nav { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; margin-top: .75rem; }
+        #seo-shell header p { margin: 0; }
+      </style>
+    </div>
+
+
+<script src="/assets/shim.js?v=25"></script>
+<script src="/assets/console.js?v=25"></script>
+<script src="/assets/js/core.js?v=25"></script>
+<script type="module" crossorigin src="/assets/app.js?v=25"></script>
+<script src="/assets/auth.js?v=25"></script>
+<script src="/assets/onboarding.js?v=25"></script>
+<script src="/assets/auth-shell.js?v=25"></script>
+<script src="/assets/auth-console.js?v=25"></script>
+<script src="/assets/footer.js?v=25"></script>
 </body>
 </html>

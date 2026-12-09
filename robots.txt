@@ -1,0 +1,6 @@
+# ديف كور — https://dev.core.kz.ci
+User-agent: *
+Allow: /
+Disallow: /auth/
+
+Sitemap: https://dev.core.kz.ci/sitemap.xml

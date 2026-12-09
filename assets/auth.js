@@ -3,9 +3,9 @@
    The exchange happens on the worker, never here: the page only forwards the
    code and then reads the session the worker hands back. */
 (function () {
-  var API = 'https://dev-core-api.devcore228.workers.dev';
-  var SESSION = '__core_session';
-  var USER = '__core_user';
+  var API = window.DC.API;
+  var SESSION = window.DC.SESSION;
+  var USER = window.DC.USER;
   var LOGIN = /المتابعة باستخدام كور|تسجيل الدخول/;
 
   function token() { return sessionStorage.getItem(SESSION) || localStorage.getItem(SESSION) || ''; }

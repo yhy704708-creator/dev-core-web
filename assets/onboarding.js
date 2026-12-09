@@ -2,8 +2,8 @@
    Full screen takeover, bilingual, skipped once answered, and never shown
    again for a signed-in user who already finished it. */
 (function () {
-  var API = 'https://dev-core-api.devcore228.workers.dev';
-  var SESSION = '__core_session';
+  var API = window.DC.API;
+  var SESSION = window.DC.SESSION;
   var DONE = '__core_onboarded';
 
   var T = {
