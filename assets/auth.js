@@ -29,6 +29,7 @@
   var hash = new URLSearchParams(location.hash.replace(/^#/, ''));
   if (hash.get('session')) {
     sessionStorage.setItem(SESSION, hash.get('session'));
+    try { sessionStorage.removeItem('dcGateAt'); } catch (e) {}
     try { localStorage.setItem(SESSION, hash.get('session')); } catch (e) {}
     history.replaceState({}, '', location.pathname);
   }
@@ -122,6 +123,7 @@
         .then(function () {
           sessionStorage.removeItem(SESSION);
           sessionStorage.removeItem(USER);
+          try { sessionStorage.removeItem('dcGateAt'); } catch (e) {}
           location.href = '/';
         });
       return;
@@ -132,6 +134,31 @@
     e.stopPropagation();
     location.href = API + '/auth/start?next=' + encodeURIComponent('/');
   }, true);
+
+  /* ---- 7. login-first: a visitor without a session goes straight to Core ---- */
+  /* Anyone who opens the site is asked to sign in immediately, instead of being
+     left on the marketing screen until they find the button. A short cooldown
+     stops a bounce loop when someone cancels on the Core side. */
+  var GATE_KEY = 'dcGateAt';
+  var GATE_COOLDOWN = 60000;
+
+  function gate() {
+    if (token()) return;                                     // already signed in
+    if (location.pathname.indexOf('/auth/callback') === 0) return;
+    var h = new URLSearchParams(location.hash.replace(/^#/, ''));
+    if (h.get('session') || h.get('auth')) return;            // coming back from Core
+    var last = 0;
+    try { last = Number(sessionStorage.getItem(GATE_KEY) || 0); } catch (e) {}
+    if (Date.now() - last < GATE_COOLDOWN) return;            // just tried, do not loop
+    try { sessionStorage.setItem(GATE_KEY, String(Date.now())); } catch (e) {}
+    location.replace(API + '/auth/start?next=' + encodeURIComponent(location.pathname + location.search));
+  }
+
+  function clearGate() {
+    try { sessionStorage.removeItem(GATE_KEY); } catch (e) {}
+  }
+
+  gate();
 
   /* ---- 6. a signed-in visitor goes straight in, never through the landing ---- */
   function byText(re) {
