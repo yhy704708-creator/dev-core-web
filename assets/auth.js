@@ -14,7 +14,10 @@
   }
   function displayName(p) {
     if (!p) return '';
-    return p.name || p.username || '';
+    return p.name || p.username || (p.email ? String(p.email).split('@')[0] : '') || '';
+  }
+  function storeProfile(u) {
+    try { sessionStorage.setItem(USER, JSON.stringify(u)); } catch (e) {}
   }
 
   /* ---- 1. arriving from Core: hand the code to the worker ---- */
@@ -54,18 +57,21 @@
     document.querySelectorAll('[data-dc-handle]').forEach(function (n) {
       if (n.textContent !== handle) n.textContent = handle;
     });
-    if (p.picture) {
-      document.querySelectorAll('[data-dc-avatar-slot]').forEach(function (slot) {
-        if (slot.getAttribute('data-filled') === '1') return;
+    var initial = (name || handle || '?').trim().charAt(0).toUpperCase();
+    document.querySelectorAll('[data-dc-avatar-slot]').forEach(function (slot) {
+      if (slot.getAttribute('data-filled') === '1') return;
+      if (p.picture) {
         var img = document.createElement('img');
         img.src = p.picture;
         img.alt = name || 'profile';
         img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:9999px;display:block';
         slot.textContent = '';
         slot.appendChild(img);
-        slot.setAttribute('data-filled', '1');
-      });
-    }
+      } else if (initial) {
+        slot.textContent = initial;
+      }
+      slot.setAttribute('data-filled', '1');
+    });
   }
 
   function watch() {
@@ -157,7 +163,31 @@
      Nobody is pushed anywhere on load. A signed-in visitor stays on the site and
      goes inside by clicking, exactly like everyone else. */
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch);
-  else watch();
+  /* ---- 7. fill the account block on arrival ----
+     The app renders empty name/handle/avatar slots; they are filled from the
+     session the worker hands back, so a signed-in visitor always sees who they are. */
+  function loadProfile() {
+    if (!token()) return;
+    if (profile()) { applyProfile(); return; }
+    fetch(API + '/v1/me', { headers: { authorization: 'Bearer ' + token() } })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && d.ok && d.user) { storeProfile(d.user); applyProfile(); }
+        else if (d && d.error === 'unauthorized') {
+          sessionStorage.removeItem(SESSION);
+          try { localStorage.removeItem(SESSION); } catch (e) {}
+        }
+      })
+      .catch(function () {});
+  }
+
+  function start() {
+    watch();
+    loadProfile();
+    [300, 1200, 2500].forEach(function (ms) { setTimeout(applyProfile, ms); });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
 })();
 
