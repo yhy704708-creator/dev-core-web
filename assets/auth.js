@@ -102,6 +102,13 @@
   }
   window.dcVerifySession = verifySession;
 
+  /* The app's auth control: signed in it opens the developer console page,
+     otherwise it starts the real sign-in. No old screen is built into the site. */
+  window.dcOpenAuth = function () {
+    if (token()) { location.href = '/auth/'; return; }
+    location.href = API + '/auth/start?intent=1&next=' + encodeURIComponent('/');
+  };
+
   function fail(reason) {
     var bar = document.createElement('div');
     bar.setAttribute('dir', 'rtl');

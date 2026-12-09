@@ -30,6 +30,7 @@
     }
     host.classList.add('open');
     document.body.classList.add('dc-auth-open');
+    if (window.__dcConsoleBoot) window.__dcConsoleBoot();
     if (location.hash !== HASH) history.replaceState({}, '', HASH);
     if (window.dispatchEvent) window.dispatchEvent(new Event('hashchange'));
   }

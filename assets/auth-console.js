@@ -3,8 +3,24 @@
   var API = window.DC.API;
   var SESSION = window.DC.SESSION;
   var USER = window.DC.USER;
-  var app = document.getElementById('acApp');
-  if (!app) { app = document.createElement('div'); app.id = 'acApp'; app.className = 'ac-app'; document.body.appendChild(app); }
+  /* The console lives on its own page (/auth) or in an overlay the visitor opens.
+     It never builds itself into the main site, and it never sends anyone to
+     sign-in on its own. */
+  var app = null;
+  function ensureApp() {
+    if (app && app.isConnected) return app;
+    app = document.getElementById('acApp');
+    if (!app) {
+      app = document.createElement('div');
+      app.id = 'acApp';
+      app.className = 'ac-app';
+      document.body.appendChild(app);
+    }
+    return app;
+  }
+  function consolePage() {
+    return location.pathname.indexOf('/auth') === 0 || location.hash.indexOf('#/auth') === 0;
+  }
 
   var state = {
     projects: [],
@@ -441,19 +457,16 @@
   }
 
   function render() {
-    // Every page in DevCore sits behind the Core account, so this one does too:
-    // no session means we hand straight over to the sign-in, never a page of our own.
+    ensureApp();
+    // No session: the console shows its own card and waits. Sign-in starts only
+    // when the visitor presses the button, and Core brings them straight back.
     if (!token()) {
-      if (sessionStorage.getItem('__dc_auth_try') !== '1') {
-        sessionStorage.setItem('__dc_auth_try', '1');
-        location.replace(API + '/auth/start?intent=1&next=/auth/');
-        return;
-      }
-      app.innerHTML = '<div style="min-height:100vh;display:grid;place-items:center;color:#8b94a7;font:14px system-ui;text-align:center;padding:24px">' +
-        'الدخول لم يكتمل. <a href="' + API + '/auth/start?intent=1&next=/auth/" style="color:#7aa2ff">جرّب تاني</a></div>';
+      app.innerHTML = '<div dir="rtl" style="min-height:100vh;display:grid;place-items:center;' +
+        'color:#8b94a7;font:15px/1.8 system-ui;text-align:center;padding:24px">' +
+        '<div><p style="margin:0 0 14px">كونسول المطورين بيفتح بحساب كور.</p>' +
+        '<button class="ac-btn primary" data-dc-signin>تسجيل الدخول باستخدام كور</button></div></div>';
       return;
     }
-    sessionStorage.removeItem('__dc_auth_try');
     var r = route();
     var html;
     if (r.indexOf('/p/') === 0) html = viewProject(r.slice(3));
@@ -652,6 +665,8 @@
 
   /* ---------------- boot ---------------- */
   function boot() {
+    if (!consolePage()) return;
+    ensureApp();
     if (!token()) { render(); return; }
     render();
     loadProjects().then(function () {
@@ -663,7 +678,16 @@
     });
   }
 
+  window.__dcConsoleBoot = boot;
+
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest || !e.target.closest('[data-dc-signin]')) return;
+    e.preventDefault();
+    location.href = API + '/auth/start?intent=1&next=' + encodeURIComponent('/auth/');
+  });
+
   window.addEventListener('hashchange', function () {
+    if (!consolePage()) return;
     var r = route();
     if (r.indexOf('/p/') === 0) loadProject(r.slice(3).split('/')[0]).then(render);
     else render();
