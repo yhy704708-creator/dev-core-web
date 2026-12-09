@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>معاينة</title>
+<style>
+  :root { --accent:#167a71; --ink:#0f172a; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; background:#fff; color:var(--ink); }
+  body { font-family:"Segoe UI",system-ui,-apple-system,sans-serif; overflow:hidden; }
+  #boot { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:#fff; z-index:20; }
+  #boot .ring { width:34px; height:34px; border-radius:50%; border:3px solid #e6ebf1; border-top-color:var(--accent); animation:spin .8s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  #boot.gone { display:none; }
+  #stage { position:fixed; inset:0; }
+  #stage iframe { width:100%; height:100%; border:0; display:block; background:#fff; }
+  .term { position:absolute; inset:0; display:flex; align-items:flex-start; justify-content:center; padding:24px; overflow:auto; }
+  .term .win { width:100%; max-width:880px; background:#0b1220; color:#d6e2f0; border-radius:14px;
+    font:13px/1.85 ui-monospace,SFMono-Regular,Menlo,monospace; direction:ltr; text-align:left; overflow:hidden;
+    box-shadow:0 20px 50px -30px rgba(15,23,42,.6); }
+  .term .bar { display:flex; gap:6px; padding:10px 12px; background:#111a2b; }
+  .term .bar i { width:10px; height:10px; border-radius:50%; background:#334155; display:block; }
+  .term .body { padding:14px 16px 20px; white-space:pre-wrap; }
+  .term .body .o { color:#d6e2f0; }
+  .term .body .e { color:#fca5a5; }
+  .term .body .n { color:#93c5fd; font-style:italic; }
+  .term .body .pr { color:#34d399; }
+  .tree { position:absolute; inset:0; overflow:auto; background:#fff; padding:20px; }
+  .tree pre { margin:0; font:13px/1.8 ui-monospace,Menlo,monospace; direction:ltr; text-align:left; }
+  .tree .k { color:#0f766e; } .tree .s { color:#0a7d4f; } .tree .n { color:#b45309; }
+  .errbox { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:24px;
+    font-size:14px; color:#b91c1c; text-align:center; }
+  .cc-console { max-width:880px; margin:24px auto; border-radius:14px; min-height:auto; }
+</style>
+</head>
+<body>
+<div id="boot"><div class="ring"></div></div>
+<div id="stage"></div>
+<script src="/config.js"></script>
+<script src="/cache.js"></script>
+<script src="/code.js"></script>
+<script>
+(function () {
+  var API = (window.CORE_STREAM && window.CORE_STREAM.API) || '';
+  // التوكن بييجي من الرابط القصير /p/TOKEN أو من ?t=TOKEN
+  var token = new URLSearchParams(location.search).get('t') || '';
+  if (!token) {
+    var parts = location.pathname.split('/').filter(Boolean);
+    if (parts[0] === 'p' && parts[1]) token = parts[1];
+  }
+  var stage = document.getElementById('stage');
+  var boot = document.getElementById('boot');
+
+  function done() { boot.classList.add('gone'); }
+  function fail(message) {
+    done();
+    stage.innerHTML = '';
+    var box = document.createElement('div');
+    box.className = 'errbox';
+    box.textContent = message;
+    stage.appendChild(box);
+  }
+
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function demoDoc(css) {
+    return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">' +
+      '<meta name="viewport" content="width=device-width,initial-scale=1"><style>' + css + '</style></head>' +
+      '<body style="font-family:system-ui,-apple-system,Segoe UI,sans-serif;padding:28px;line-height:1.8;color:#0f172a">' +
+      '<h1>عنوان تجريبي</h1><p>فقرة بتظهر عشان تشوف التنسيق شغال على النص العربي والإنجليزي.</p>' +
+      '<button>زر تجريبي</button><div class="card" style="margin-top:16px;padding:16px;border:1px solid #ddd;border-radius:12px">' +
+      '<h2>كارت</h2><p>نص جوّه الكارت.</p></div></body></html>';
+  }
+
+  function jsDoc(code) {
+    var bridge = 'var send=function(t,a){try{var m=Array.prototype.map.call(a,function(x){try{return typeof x==="object"&&x!==null?JSON.stringify(x):String(x)}catch(e){return String(x)}}).join(" ");parent.postMessage({__cc:1,t:t,m:m},"*")}catch(e){}};' +
+      'console.log=function(){send("log",arguments)};console.info=function(){send("log",arguments)};' +
+      'console.warn=function(){send("warn",arguments)};console.error=function(){send("err",arguments)};' +
+      'window.onerror=function(m,s,l){send("err",[m+" (سطر "+l+")"])};';
+    return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>body{font-family:system-ui,sans-serif;padding:18px;line-height:1.7}</style></head><body><script>' +
+      bridge + '<\/script><script>' + code + '<\/script></body></html>';
+  }
+
+  function tree(value, depth) {
+    depth = depth || 0;
+    if (value === null) return '<span class="n">null</span>';
+    if (Array.isArray(value)) {
+      if (!value.length) return '[]';
+      return '[\n' + value.map(function (v) { return '  '.repeat(depth + 1) + tree(v, depth + 1); }).join(',\n') + '\n' + '  '.repeat(depth) + ']';
+    }
+    if (typeof value === 'object') {
+      var keys = Object.keys(value);
+      if (!keys.length) return '{}';
+      return '{\n' + keys.map(function (k) {
+        return '  '.repeat(depth + 1) + '<span class="k">"' + esc(k) + '"</span>: ' + tree(value[k], depth + 1);
+      }).join(',\n') + '\n' + '  '.repeat(depth) + '}';
+    }
+    if (typeof value === 'string') return '<span class="s">"' + esc(value) + '"</span>';
+    if (typeof value === 'number') return '<span class="n">' + value + '</span>';
+    return esc(value);
+  }
+
+  function xmlTree(node, depth) {
+    depth = depth || 0;
+    var pad = '  '.repeat(depth);
+    if (node.nodeType === 3) {
+      var t = node.nodeValue.trim();
+      return t ? pad + esc(t) + '\n' : '';
+    }
+    if (node.nodeType !== 1) return '';
+    var attrs = Array.prototype.map.call(node.attributes || [], function (a) {
+      return ' <span class="k">' + esc(a.name) + '</span>=<span class="s">"' + esc(a.value) + '"</span>';
+    }).join('');
+    var kids = Array.prototype.filter.call(node.childNodes, function (c) {
+      return c.nodeType === 1 || (c.nodeType === 3 && c.nodeValue.trim());
+    });
+    if (!kids.length) return pad + '&lt;<span class="k">' + esc(node.nodeName) + '</span>' + attrs + ' /&gt;\n';
+    return pad + '&lt;<span class="k">' + esc(node.nodeName) + '</span>' + attrs + '&gt;\n' +
+      kids.map(function (k) { return xmlTree(k, depth + 1); }).join('') +
+      pad + '&lt;/<span class="k">' + esc(node.nodeName) + '&gt;\n';
+  }
+
+  function terminal(out) {
+    var wrap = document.createElement('div');
+    wrap.className = 'term';
+    var win = document.createElement('div');
+    win.className = 'win';
+    var bar = document.createElement('div');
+    bar.className = 'bar';
+    for (var i = 0; i < 3; i++) bar.appendChild(document.createElement('i'));
+    var body = document.createElement('div');
+    body.className = 'body';
+    (out || []).forEach(function (item) {
+      var cls = item.type === 'err' ? 'e' : item.type === 'note' ? 'n' : 'o';
+      String(item.text).replace(/\n$/, '').split('\n').forEach(function (line) {
+        var row = document.createElement('div');
+        row.className = cls;
+        row.textContent = line;
+        body.appendChild(row);
+      });
+    });
+    if (!out || !out.length) {
+      var empty = document.createElement('div');
+      empty.className = 'n';
+      empty.textContent = 'الكود اتنفذ من غير أي طباعة.';
+      body.appendChild(empty);
+    }
+    win.appendChild(bar);
+    win.appendChild(body);
+    wrap.appendChild(win);
+    return wrap;
+  }
+
+  function show(info, code) {
+    var lang = window.CoreCode ? CoreCode.detect(info.title) : 'html';
+    var engine = (window.CoreCode ? CoreCode.langInfo(lang).engine : 'html');
+    stage.innerHTML = '';
+    document.title = info.title || 'معاينة';
+
+    if (engine === 'html') {
+      var frame = document.createElement('iframe');
+      frame.setAttribute('title', 'معاينة');
+      frame.src = API + '/h/' + encodeURIComponent(token) + '?once=1';
+      frame.setAttribute('allow', 'clipboard-write');
+      stage.appendChild(frame);
+      done();
+      return;
+    }
+    if (engine === 'css') {
+      var cssFrame = document.createElement('iframe');
+      cssFrame.setAttribute('title', 'معاينة CSS');
+      cssFrame.setAttribute('sandbox', 'allow-scripts allow-same-origin');
+      cssFrame.srcdoc = demoDoc(code);
+      stage.appendChild(cssFrame);
+      done();
+      return;
+    }
+    if (engine === 'js') {
+      var jsFrame = document.createElement('iframe');
+      jsFrame.setAttribute('title', 'معاينة JavaScript');
+      jsFrame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-modals allow-forms');
+      jsFrame.srcdoc = jsDoc(code);
+      stage.appendChild(jsFrame);
+      var box = document.createElement('div');
+      box.className = 'cc-console';
+      box.style.cssText = 'position:absolute;bottom:14px;left:50%;transform:translateX(-50%);width:min(880px,92vw);max-height:38vh;overflow:auto;box-shadow:0 18px 40px -20px rgba(0,0,0,.5);z-index:5';
+      box.textContent = 'الكونسول…';
+      var hasOutput = false;
+      window.addEventListener('message', function (event) {
+        var data = event.data;
+        if (!data || data.__cc !== 1) return;
+        if (!hasOutput) { box.textContent = ''; hasOutput = true; }
+        var line = document.createElement('div');
+        line.className = data.t === 'err' ? 'e' : data.t === 'warn' ? 'n' : 'o';
+        line.textContent = (data.t === 'err' ? '✕ ' : '') + data.m;
+        box.appendChild(line);
+      });
+      stage.appendChild(box);
+      done();
+      return;
+    }
+    if (engine === 'json') {
+      done();
+      try {
+        var parsed = JSON.parse(code);
+        var treeBox = document.createElement('div');
+        treeBox.className = 'tree';
+        treeBox.innerHTML = '<pre>' + tree(parsed) + '</pre>';
+        stage.appendChild(treeBox);
+      } catch (e) {
+        fail('JSON مش سليم: ' + e.message);
+      }
+      return;
+    }
+    if (engine === 'xml') {
+      done();
+      var doc = new DOMParser().parseFromString(code, 'application/xml');
+      var bad = doc.querySelector('parsererror');
+      if (bad) { fail('XML مش سليم'); return; }
+      var xbox = document.createElement('div');
+      xbox.className = 'tree';
+      xbox.innerHTML = '<pre>' + xmlTree(doc.documentElement) + '</pre>';
+      stage.appendChild(xbox);
+      return;
+    }
+    // باقي اللغات: محاكاة بكونسول
+    done();
+    var result = CoreCode.run(code, lang);
+    stage.appendChild(terminal(result.out));
+  }
+
+  function boot2() {
+    if (!token) { fail('الرابط ناقص'); return; }
+    var cached = window.csCache ? csCache.read(token) : null;
+    if (cached && cached.info && cached.text != null) { show(cached.info, cached.text); return; }
+    fetch(API + '/v1/media/' + encodeURIComponent(token))
+      .then(function (r) { return r.json(); })
+      .then(function (info) {
+        if (!info || info.error) throw new Error('الرابط مش موجود');
+        if (window.csCache) csCache.write(token, { info: info });
+        return fetch(API + '/r/' + encodeURIComponent(token) + '?once=1')
+          .then(function (res) { return res.text(); })
+          .then(function (text) {
+            if (window.csCache) csCache.write(token, { text: text });
+            return { info: info, text: text };
+          });
+      })
+      .then(function (out) { show(out.info, out.text); })
+      .catch(function (e) { fail(e.message || 'حصلت مشكلة'); });
+  }
+
+  boot2();
+})();
+</script>
+</body>
+</html>

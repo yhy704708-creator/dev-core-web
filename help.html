@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المساعدة — Core Stream</title><meta name="description" content="طريقة الرفع والمفاتيح وحل المشاكل">
+<link rel="icon" href="/logo.png">
+<link rel="stylesheet" href="/page.css"><link rel="stylesheet" href="/footer.css">
+</head><body>
+<header class="top"><div class="top-in">
+  <a class="brand" href="/"><img src="/logo.png" alt=""><b>Core Stream</b><span>/ المساعدة</span></a>
+  <span class="sp"></span>
+  <a class="n" href="/docs/">التوثيق</a><a class="n" href="/pricing">التسعير</a><a class="n" href="/files">الملفات</a><a class="n" href="/help">المساعدة</a><a class="n" href="/app">التطبيق</a>
+  <button class="tbtn" id="tt" title="فاتح / داكن">◐</button>
+</div></header>
+<main><div class="wrap">
+<h1>المساعدة</h1>
+<p class="lead">كل اللي محتاجه عشان ترفع أول ملف، وتفهم المفاتيح والصلاحيات، وتلاقي الحل بسرعة.</p>
+
+<h2>طريقة الرفع</h2>
+<p>فيه أربع طرق، كلها بتوصل لنفس المكان: مجلد المشروع على Google Drive.</p>
+<ol class="steps">
+  <li><b>من الرئيسية:</b> افتح التطبيق، وفي وسط الصفحة كارت الرفع. اسحب الملف عليه أو اضغط عليه واختار الملفات. بيرفع أكتر من ملف مرة واحدة.</li>
+  <li><b>من سطح المكتب:</b> افتح «المكتب»، ادخل مجلد النوع أو مجلد المشروع، واضغط «رفع ملفات». الملف بينزل جوه المجلد اللي انت واقف فيه.</li>
+  <li><b>من صفحة المشروع:</b> اضغط على المشروع، وفي آخر الصفحة فيه «رفع ملفات لهذا المشروع». الملف بيتربط بالمشروع على طول.</li>
+  <li><b>بالكود أو المفتاح:</b> استخدم <code>POST /v1/api/upload</code> مع هيدر <code>X-Api-Key</code>. الأمثلة كلها في صفحة السيرفر والدمج.</li>
+</ol>
+
+<h2>أول مشروع في 4 خطوات</h2>
+<ol class="steps">
+  <li>سجّل الدخول بحساب Core.</li>
+  <li>اربط Google Drive، وYouTube لو هترفع فيديو.</li>
+  <li>من «المشاريع» اضغط + واكتب اسم المشروع، واختار الحالة والصلاحيات.</li>
+  <li>انسخ المفتاح من صفحة المشروع أو من «كل المفاتيح» وابدأ ترفع.</li>
+</ol>
+
+<h2>المفاتيح والصلاحيات</h2>
+<div class="tiles">
+  <div class="tile"><b>قراءة</b><p>عرض بيانات الملفات والروابط.</p></div>
+  <div class="tile"><b>رفع</b><p>رفع ملفات جديدة للمشروع.</p></div>
+  <div class="tile"><b>حذف</b><p>حذف الملفات من المشروع ومن درايف.</p></div>
+  <div class="tile"><b>HTML</b><p>عرض وتعديل ملفات HTML.</p></div>
+  <div class="tile"><b>JavaScript</b><p>تشغيل الـ API من كود جافاسكربت.</p></div>
+  <div class="tile"><b>استخدام من المتصفح</b><p>السماح للمفتاح يشتغل من صفحة بدون سيرفر.</p></div>
+</div>
+<p>المفتاح ظاهر دايمًا في صفحة المشروع وفي «كل المفاتيح» مع زر نسخ، ولو اتجدد القديم بيقف فورًا.</p>
+
+<h2>روابط سريعة</h2>
+<div class="tiles">
+  <div class="tile"><b>الملفات المدعومة</b><p>كل الامتدادات اللي بتترفع.</p><a href="/files">افتح الصفحة</a></div>
+  <div class="tile"><b>الأخطاء</b><p>كل كود خطأ ومعناه وحله.</p><a href="/errors">افتح الصفحة</a></div>
+  <div class="tile"><b>التوثيق</b><p>شرح كل نقطة بمثال.</p><a href="/docs/">افتح التوثيق</a></div>
+  <div class="tile"><b>التسعير</b><p>الخطط وحدودها.</p><a href="/pricing">افتح التسعير</a></div>
+  <div class="tile"><b>السيرفر والدمج</b><p>curl وNode وPHP وPython وHTML.</p><a href="/docs/server">افتح الصفحة</a></div>
+  <div class="tile"><b>الأسئلة الشائعة</b><p>أسرع إجابات.</p><a href="/docs/faq">افتح الصفحة</a></div>
+</div>
+
+<h2>مشكلة شائعة وحلها</h2>
+<table>
+  <tr><th>المشكلة</th><th>السبب</th><th>الحل</th></tr>
+  <tr><td>الرفع بيرجع فشل</td><td>حساب جوجل مش موصل أو مفيهوش قناة يوتيوب</td><td>اربط جوجل، وأنشئ قناة من <a href="/youtube-channel">الصفحة دي</a></td></tr>
+  <tr><td>المفتاح مش شغال</td><td>اتجدد أو الصلاحية مقفولة</td><td>انسخ المفتاح من جديد من صفحة المشروع</td></tr>
+  <tr><td>مش لاقي ملف رفعته</td><td>اترفع جوه مجلد مشروع</td><td>افتح المكتب وادخل مجلد المشروع</td></tr>
+  <tr><td>مش عارف تعمل مشروع جديد</td><td>وصلت حد خطتك</td><td>رقّي الخطة من <a href="/pricing">التسعير</a></td></tr>
+</table>
+
+<h2>لسه محتاج مساعدة؟</h2>
+<p>ابعتلنا على واتساب وفريق Core هيرد عليك.</p>
+<div class="links">
+  <a class="cta" href="https://wa.me/201114711585" target="_blank" rel="noopener">واتساب</a>
+  <a class="cta ghost" href="https://core.kz.ci/#/contact" target="_blank" rel="noopener">صفحة التواصل</a>
+</div>
+</div></main>
+
+<footer class="csf"><div class="csf-in">
+  <div class="csf-top">
+    <div>
+      <div class="csf-brand"><img src="/logo.png" alt=""><span><b>Core Stream</b><small>مشاركة المحتوى، ببساطة.</small></span></div>
+      <p style="font-size:13px;color:var(--muted);margin:0">مساحة واحدة للرفع والتنظيم والمشاركة، مدعومة بـ Google Drive وYouTube.</p>
+    </div>
+    <div class="csf-cols">
+      <div class="csf-col"><b>التطبيق</b>
+        <a href="/">الرئيسية</a>
+        <a href="/app">افتح التطبيق</a>
+        <a href="/app">سطح المكتب</a>
+        <a href="/app">المشاريع</a>
+        <a href="/app">كل المفاتيح</a>
+      </div>
+      <div class="csf-col"><b>التعلّم</b>
+        <a href="/docs/">التوثيق</a>
+        <a href="/docs/quickstart">البدء السريع</a>
+        <a href="/docs/upload">رفع الملفات</a>
+        <a href="/docs/keys">المفاتيح والصلاحيات</a>
+        <a href="/docs/browser">الاستخدام من المتصفح</a>
+        <a href="/docs/server">السيرفر والدمج</a>
+        <a href="/docs/library">المكتبة</a>
+        <a href="/docs/player">المشغل</a>
+        <a href="/docs/embed">التضمين</a>
+      </div>
+      <div class="csf-col"><b>المرجع</b>
+        <a href="/files">الملفات المدعومة</a>
+        <a href="/docs/images">روابط الصور</a>
+        <a href="/docs/archive">مكتبة الحزم</a>
+        <a href="/docs/audio">مكتبة الصوت</a><a href="/docs/code">مكتبة البرمجة</a><a href="/docs/office">مكتبة الجداول والعروض</a><a href="/docs/documents">المستندات والكتب</a><a href="/docs/pdf">PDF والاستوديو</a>
+        <a href="/docs/cache">الكاش والاستعلامات</a><a href="/docs/queries">حساب الاستعلامات</a>
+        <a href="/errors">الأخطاء</a>
+        <a href="/docs/errors">أخطاء الـ API</a>
+        <a href="/docs/faq">الأسئلة الشائعة</a>
+        <a href="/about">عن Core Stream</a>
+        <a href="/youtube-channel">إنشاء قناة يوتيوب</a>
+      </div>
+      <div class="csf-col"><b>المنصة</b>
+        <a href="/pricing">التسعير</a>
+        <a href="/help">المساعدة</a>
+        <a href="/privacy">سياسة الخصوصية</a>
+        <a href="/terms">شروط الاستخدام</a>
+        <a href="https://wa.me/201114711585" target="_blank" rel="noopener">تواصل على واتساب</a>
+      </div>
+    </div>
+  </div>
+  <div class="csf-bottom">
+    <span>© Core Stream · جزء من منظومة <a href="https://core.kz.ci" target="_blank" rel="noopener">Core</a></span>
+    <span><a href="/pricing">التسعير</a> · <a href="/files">الملفات المدعومة</a> · <a href="/errors">الأخطاء</a> · <a href="/help">المساعدة</a></span>
+  </div>
+</div></footer>
+<script>
+var t=localStorage.getItem('cs.theme'); if(t==='dark')document.documentElement.dataset.theme='dark';
+document.getElementById('tt').onclick=function(){var d=document.documentElement;d.dataset.theme=d.dataset.theme==='dark'?'light':'dark';localStorage.setItem('cs.theme',d.dataset.theme);};
+</script>
+</body></html>

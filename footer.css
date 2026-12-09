@@ -1,0 +1,26 @@
+/* Core Stream — التذييل الموحّد لكل الصفحات.
+   صفحة واحدة تحدد الروابط، وكل صفحة تستدعي هذا الملف. */
+.csf{
+  --csf-bg:#ffffff; --csf-ink:#111318; --csf-muted:#5b6270; --csf-line:#e4e6eb; --csf-soft:#f5f6f9;
+  background:var(--csf-bg); border-top:1px solid var(--csf-line); margin-top:64px;
+  font:15px/1.9 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif; color:var(--csf-ink);
+}
+html[data-theme="dark"] .csf{
+  --csf-bg:#0b0c0f; --csf-ink:#eef1f6; --csf-muted:#9aa2b1; --csf-line:#232733; --csf-soft:#12141a;
+}
+.csf-in{max-width:1080px;margin:0 auto;padding:44px 20px 26px}
+.csf-top{display:grid;grid-template-columns:1.2fr 3fr;gap:34px;align-items:start}
+.csf-brand{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.csf-brand img{width:30px;height:30px;border-radius:9px}
+.csf-brand b{font-size:16px}
+.csf-brand small{display:block;color:var(--csf-muted);font-size:12.5px;font-weight:400}
+.csf-cols{display:grid;grid-template-columns:repeat(4,1fr);gap:26px}
+.csf-col b{display:block;font-size:13px;color:var(--csf-ink);margin-bottom:10px;letter-spacing:.02em}
+.csf-col a{display:block;color:var(--csf-muted);text-decoration:none;font-size:13.5px;padding:3px 0}
+.csf-col a:hover{color:var(--csf-ink)}
+.csf-bottom{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--csf-line);margin-top:30px;padding-top:16px;color:var(--csf-muted);font-size:12.5px}
+.csf-bottom a{color:var(--csf-muted)}
+@media (max-width:900px){
+  .csf-top{grid-template-columns:1fr;gap:24px}
+  .csf-cols{grid-template-columns:repeat(2,1fr);gap:20px}
+}

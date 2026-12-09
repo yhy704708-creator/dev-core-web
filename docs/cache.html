@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الكاش والاستعلامات — توثيق Core Stream</title>
+<meta name="description" content="الملف اللي اتفتح مرة بيترسم من كاش الجهاز من غير طلب للسيرفر، وإيه اللي بيتحسب استعلام في كل نوع.">
+<link rel="stylesheet" href="/docs/docs.css">
+<link rel="icon" href="/logo.png">
+<link rel="stylesheet" href="/footer.css">
+</head>
+<body>
+<div class="dx-top"><div class="dx-top-in">
+  <a href="/" style="color:var(--ink);font-weight:700;text-decoration:none">Core Stream</a>
+  <b style="color:var(--muted);font-weight:400">/ توثيق</b>
+  <span class="sp"></span>
+  <a href="/docs">الرئيسية</a>
+  <a href="/app">التطبيق</a>
+  <button id="th" style="background:none;border:1px solid var(--line);border-radius:9px;padding:5px 10px;color:var(--muted);cursor:pointer;font:inherit;font-size:13px">فاتح / داكن</button>
+</div></div>
+<div class="dx">
+  <nav class="dx-nav"><b>البداية</b><a href="/docs/index">نظرة عامة</a><a href="/docs/quickstart">البدء السريع</a><b>المفاتيح</b><a href="/docs/keys">المشاريع والمفاتيح</a><a href="/docs/server">السيرفر والدمج</a>
+<a href="/docs/browser">الاستخدام من المتصفح</a><b>الرفع</b><a href="/docs/upload">رفع ملف</a><a href="/docs/images">روابط الصور</a><a href="/docs/archive">مكتبة الحزم</a><a href="/docs/audio">مكتبة الصوت</a><a href="/docs/code">مكتبة البرمجة</a><a href="/docs/office">مكتبة الجداول والعروض</a><a href="/docs/documents">المستندات والكتب</a><a href="/docs/pdf">PDF والاستوديو</a><a href="/docs/items">قراءة الملفات والروابط</a><b>العرض</b><a href="/docs/player">رابط المشغل</a><a href="/docs/library">رابط المكتبة</a><a href="/docs/embed">كود التضمين</a><b>المرجع</b><a href="/docs/errors">الأخطاء والحدود</a><a href="/docs/faq">أسئلة شائعة</a></nav>
+  <main>
+    <div class="crumb">توثيق / الكاش</div>
+    <h1>الكاش والاستعلامات</h1>
+    <p class="lead">الملف اللي اتفتح مرة على جهاز ما بيتطلبش من السيرفر تاني، فمابيتحسبش استعلام. ده بيوفر على صاحب الملف وعلى اللي بيفتح.</p>
+
+<h2>إيه اللي بيتحفظ على الجهاز</h2>
+<table>
+<tr><th>الحاجة</th><th>فين بتتحفظ</th><th>مدة الصلاحية</th></tr>
+<tr><td>بيانات الملف (الاسم، النوع، روابطه)</td><td>كاش المتصفح بتاع الصفحة</td><td>١٢ ساعة</td></tr>
+<tr><td>نص الملفات النصية وملفات HTML</td><td>كاش المتصفح بتاع الصفحة</td><td>١٢ ساعة</td></tr>
+<tr><td>بايتات الصور وPDF والفيديو</td><td>كاش المتصفح العادي</td><td>٤ ساعات</td></tr>
+</table>
+
+<h2>الفتح التاني</h2>
+<p>أول فتح: طلب واحد للسيرفر وبيتحسب استعلام واحد (وزيارة لو الفيديو).</p>
+<p>أي فتح بعد كده من نفس الجهاز: الصفحة بتترسم من الكاش على طول، مفيش طلب للسيرفر خالص، ومفيش استعلام بيتحسب.</p>
+<div class="note"><b>حتى تحديث الصفحة بالزرار</b> مابيكلفش استعلام: المتصفح بيسأل «لسه زي ما هو؟» والسيرفر بيرد <code>304</code> من غير بايتات ومن غير عدّ.</div>
+
+<h2>لما الملف يتغيّر</h2>
+<p>لو عدّلت ملف نصي من صفحة العرض نفسها، النسخة الجديدة بتتحفظ في الكاش فورًا وبتظهر على طول.</p>
+<p>ولو عايز تقرأ من السيرفر بالعافية، فيه رابط <b>تحديث</b> في آخر صفحة العرض والمشغل، أو زوّد <code>&amp;fresh=1</code> على الرابط:</p>
+<pre><code>https://dev.core.kz.ci/view?t=TOKEN&amp;fresh=1
+https://dev.core.kz.ci/watch?t=TOKEN&amp;fresh=1</code></pre>
+
+<h2>إيه اللي بيتحسب استعلام</h2>
+<table>
+<tr><th>العملية</th><th>العدّ</th></tr>
+<tr><td>أول فتح لصفحة عرض أو مشغل</td><td>استعلام واحد</td></tr>
+<tr><td>أي فتح بعد كده من نفس الجهاز</td><td>ولا حاجة</td></tr>
+<tr><td>تحديث الصفحة بالزرار (304)</td><td>ولا حاجة</td></tr>
+<tr><td>قائمة المكتب <code>/v1/items</code></td><td>استعلام واحد</td></tr>
+<tr><td>تحميل من عندنا <code>/d/</code></td><td>استعلام واحد</td></tr>
+<tr><td>تحميل بايتات من عندنا <code>/r/</code></td><td>استعلام واحد</td></tr>
+<tr><td>روابط Drive المباشرة</td><td>ولا حاجة — الطلب بيروح لجوجل</td></tr>
+</table>
+
+<h2>عدّاد كل مشروع لوحده</h2>
+<p>العدّ بيتسجل باسم المستخدم وباسم المشروع اللي اترفع بيه الملف، ومشروع من غير مفتاح بيتحسب على الحساب نفسه. العدّاد الشهري واليومي مابيتصفّرش لما تفتح المشروع، وكل مشروع بيشوف أرقامه في صفحته، ومجموع الحساب في صفحة الاستخدام والتسعير.</p>
+<p>الحدود بالتفصيل في <a href="/pricing">التسعير</a>، وأكواد الأخطاء في <a href="/docs/errors">الأخطاء والحدود</a>.</p>
+  </main>
+</div>
+<script>
+  var t = localStorage.getItem('cs.theme') || 'light';
+  document.documentElement.dataset.theme = t;
+  document.getElementById('th').onclick = function () {
+    var n = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = n;
+    localStorage.setItem('cs.theme', n);
+  };
+  document.querySelectorAll('pre').forEach(function (pre) {
+    var b = document.createElement('button');
+    b.className = 'copy';
+    b.textContent = 'نسخ';
+    b.onclick = function () {
+      navigator.clipboard.writeText(pre.querySelector('code').innerText);
+      b.textContent = 'تم';
+      setTimeout(function () { b.textContent = 'نسخ'; }, 1200);
+    };
+    pre.appendChild(b);
+  });
+</script>
+</body></html>

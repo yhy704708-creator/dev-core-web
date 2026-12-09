@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF والاستوديو — Core Stream</title>
+<link rel="stylesheet" href="/docs/docs.css">
+</head>
+<body>
+<div class="dtop"><div class="din">
+  <a href="/" style="color:var(--ink);font-weight:700;text-decoration:none">Core Stream</a>
+  <b style="color:var(--muted);font-weight:400">/ توثيق</b>
+  <span class="sp"></span>
+  <a href="/docs">الرئيسية</a>
+  <a href="/app">التطبيق</a>
+</div></div>
+<div class="dx">
+  <nav class="dx-nav"><b>البداية</b><a href="/docs/index">نظرة عامة</a><a href="/docs/quickstart">البدء السريع</a><b>المفاتيح</b><a href="/docs/keys">المشاريع والمفاتيح</a><a href="/docs/server">السيرفر والدمج</a>
+  <a href="/docs/browser">الاستخدام من المتصفح</a><b>الرفع</b><a href="/docs/upload">رفع ملف</a><a href="/docs/images">روابط الصور</a><a href="/docs/archive">مكتبة الحزم</a>
+  <a href="/docs/audio">مكتبة الصوت</a><a href="/docs/code">مكتبة البرمجة</a><a href="/docs/office">مكتبة الجداول والعروض</a><a href="/docs/documents">المستندات والكتب</a><a href="/docs/pdf" class="on">PDF والاستوديو</a>
+  <a href="/docs/cache">الكاش والاستعلامات</a><a href="/docs/queries">حساب الاستعلامات</a><a href="/docs/queries">حساب الاستعلامات</a><a href="/docs/items">قراءة الملفات والروابط</a><b>العرض</b><a href="/docs/player">رابط المشغل</a><a href="/docs/library">رابط المكتبة</a><a href="/docs/embed">كود التضمين</a><b>المرجع</b><a href="/docs/errors">الأخطاء والحدود</a><a href="/docs/faq">أسئلة شائعة</a></nav>
+  <main>
+    <div class="crumb">توثيق / المكتبات</div>
+    <h1>PDF والاستوديو</h1>
+    <p class="lead">ملف PDF بيرجع سبع روابط، وصفحة عرض مباشر زي عارض المتصفح بالحرف، وصفحة تعديل، واستوديو كامل: قلم وتوقيع وملاحظات وقراءة صوتية وتحويل الصفحات، ويشتغل على الموبايل والكمبيوتر. والمكتبة CorePDF مفتوحة بالكامل تقدر تغيّر شكلها وأزرارها وتضيف عناصر.</p>
+
+    <h2>الروابط السبعة</h2>
+    <table>
+      <thead><tr><th>الاسم</th><th>الرابط</th><th>الاستعلامات</th></tr></thead>
+      <tbody>
+        <tr><td><code>downloadDrive</code></td><td>تحميل مباشر من درايف</td><td>صفر</td></tr>
+        <tr><td><code>driveFile</code></td><td>فتح الملف جوّه درايف</td><td>صفر</td></tr>
+        <tr><td><code>driveEmbed</code></td><td>تضمين درايف <code>drive.google.com/file/d/ID/preview</code></td><td>صفر</td></tr>
+        <tr><td><code>downloadSite</code></td><td><code>/d/TOKEN</code> تحميل من سيرفرنا</td><td>واحد</td></tr>
+        <tr><td><code>viewPage</code></td><td><code>/pdf/?t=TOKEN</code> — عرض مباشر</td><td>واحد</td></tr>
+        <tr><td><code>editPage</code></td><td><code>/pdf/edit/?t=TOKEN</code> — عرض + تحميل وتعديل</td><td>واحد</td></tr>
+        <tr><td><code>studioPage</code></td><td><code>/pdf/studio/?t=TOKEN</code> — الاستوديو الكامل</td><td>واحد</td></tr>
+      </tbody>
+    </table>
+
+    <h2>الاستوديو — اللي جواه</h2>
+    <table>
+      <thead><tr><th>الحاجة</th><th>طريقة الشغل</th></tr></thead>
+      <tbody>
+        <tr><td>الهيدر</td><td>تلات شريطات (قائمة الصفحات) + أيقونة القراءة + تلات نقاط + مكان لزر الرجوع لو ركّبت <code>backUrl</code></td></tr>
+        <tr><td>القائمة الجانبية</td><td>صور مصغّرة لكل صفحة، وتدوس على أي واحدة تفتحها، وفوقها «انتقل إلى» برقم الصفحة. على الكمبيوتر مفتوحة تلقائيًا وعلى الموبايل بتفتح بالزر</td></tr>
+        <tr><td>الشريط السفلي</td><td>تعديل، توقيع، ملحوظة، تحميل — وأي تبويب تبعك تضيفه من <code>tabs</code></td></tr>
+        <tr><td>التعديل</td><td>قلم، ممحاة، سهم، ألوان (٦ ألوان جاهزة وتقدر تزوّد)، وزر حفظ</td></tr>
+        <tr><td>حفظ التعديل</td><td>نافذة: «حفظ على المستند» (الرسم يفضل زي ما هو) أو «حفظ كملحوظة» (يتحول لعلامة تفتحها بالضغط)</td></tr>
+        <tr><td>التوقيع</td><td>لوحة توقيع بالماوس أو الإيد، ٤ ألوان، شفافية من ٣٠ لـ١٠٠٪، وتكرار على كل الصفحات، والتوقيع بيتسحب لأي مكان</td></tr>
+        <tr><td>الملاحظات</td><td>٤٠ إيموجي + نص، وبتتحط كنقطة على الصفحة تفتح الكلام بالضغط عليها</td></tr>
+        <tr><td>القراءة الصوتية</td><td>بتقرا نص الصفحة الحالية بصوت المتصفح، وبالضغط تاني بتوقف</td></tr>
+        <tr><td>التحميل</td><td>تلات اختيارات: الملف الأصلي، نسخة PDF فيها التعديلات والتوقيعات، أو نسخة HTML تفاعلية تفتح بنفس الاستوديو</td></tr>
+        <tr><td>تلات نقاط</td><td>إعادة التسمية، تحميل، طباعة، حذف</td></tr>
+        <tr><td>الشاشة</td><td>أول ما تتمرّر الهيدر والشريط بيختفوا ويبقى الملف ملء الشاشة، وبعد وقفة بسيطة بيرجعوا، والضغط مرتين بيدوّسهم/بيرجّعهم</td></tr>
+      </tbody>
+    </table>
+
+    <h2>المكتبة CorePDF 1.0</h2>
+    <p>ملف واحد <code>https://dev.core.kz.ci/corepdf.js</code> ومعاه محركات في <code>/vendor/</code> (PDF.js للعرض وpdf-lib للتصدير). بتشتغل على أي رابط PDF عندك، مش شرط روابطنا.</p>
+    <pre><code>&lt;div id="v" style="height:100dvh"&gt;&lt;/div&gt;
+&lt;script src="https://dev.core.kz.ci/corepdf.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  CorePDF.mount(document.getElementById('v'), {
+    url: '/files/contract.pdf',
+    mode: 'studio',          // view أو edit أو studio
+    name: 'contract.pdf',
+    downloadUrl: '/files/contract.pdf',
+    backUrl: '/files',
+    startPage: 1
+  });
+&lt;/script&gt;</code></pre>
+
+    <h3>إضافة تبويب للشريط السفلي</h3>
+    <pre><code>CorePDF.mount(el, {
+  url: '/contract.pdf',
+  mode: 'studio',
+  tabs: [
+    { id: 'share', label: 'مشاركة', icon: CorePDF.icons.note, onClick: function (api) {
+        navigator.clipboard.writeText(location.href);
+        CorePDF.toast(el, 'الرابط اتنسخ');
+    } },
+    { id: 'sign2', label: 'توقيعي', icon: CorePDF.icons.sign, onClick: function (api) {
+        api.state.sigs.push({ page: 1, x: 0.6, y: 0.8, w: 0.3, opacity: 1, src: 'data:image/png;base64,...' });
+    } }
+  ]
+});</code></pre>
+
+    <h3>الوصول للحالة والتصدير</h3>
+    <pre><code>var api = CorePDF.mount(el, { url: '/contract.pdf', mode: 'studio' });
+api.state.strokes   // [{ page, color, width, pts:[[x,y],...] }] إحداثيات من ٠ لـ١
+api.state.notes     // [{ page, x, y, text, emoji }]
+api.state.sigs      // [{ page, x, y, w, opacity, src }]
+api.goto(3);        // روح لصفحة
+api.exportBaked();  // نزّل PDF فيه التعديلات
+api.exportInteractive(); // نزّل HTML تفاعلي</code></pre>
+
+    <h3>الشكل</h3>
+    <pre><code>&lt;div id="v" style="--cp-accent:#b45309;--cp-ink:#111827;--cp-line:#e5e7eb"&gt;&lt;/div&gt;</code></pre>
+
+    <h3>أحداث</h3>
+    <table>
+      <thead><tr><th>الخيار</th><th>بيتنفذ امتى</th></tr></thead>
+      <tbody>
+        <tr><td><code>onReady(api)</code></td><td>الملف اتفتح وعدد الصفحات جاهز</td></tr>
+        <tr><td><code>onRename(name)</code></td><td>المستخدم غيّر الاسم من تلات نقاط</td></tr>
+        <tr><td><code>onDelete(state)</code></td><td>المستخدم ضغط حذف — إنت اللي تحدد تنفّذ إيه</td></tr>
+      </tbody>
+    </table>
+
+    <h2>التضمين في iframe</h2>
+    <pre><code>&lt;iframe src="https://dev.core.kz.ci/pdf/studio/?t=TOKEN" style="width:100%;height:100dvh;border:0"&gt;&lt;/iframe&gt;</code></pre>
+    <p>الصفحات التلاتة (عرض، تعديل، استوديو) مفيهمش اسم منصة ولا فوتر ولا هيدر زيادة.</p>
+  </main>
+</div>
+<script src="/docs/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مكتبة التصميمات والجداول والعروض — Core Stream</title>
+<link rel="stylesheet" href="/docs/docs.css">
+</head>
+<body>
+<div class="dtop"><div class="din">
+  <a href="/" style="color:var(--ink);font-weight:700;text-decoration:none">Core Stream</a>
+  <b style="color:var(--muted);font-weight:400">/ توثيق</b>
+  <span class="sp"></span>
+  <a href="/docs">الرئيسية</a>
+  <a href="/app">التطبيق</a>
+</div></div>
+<div class="dx">
+  <nav class="dx-nav"><b>البداية</b><a href="/docs/index">نظرة عامة</a><a href="/docs/quickstart">البدء السريع</a><b>المفاتيح</b><a href="/docs/keys">المشاريع والمفاتيح</a><a href="/docs/server">السيرفر والدمج</a>
+  <a href="/docs/browser">الاستخدام من المتصفح</a><b>الرفع</b><a href="/docs/upload">رفع ملف</a><a href="/docs/images">روابط الصور</a><a href="/docs/archive">مكتبة الحزم</a>
+  <a href="/docs/audio">مكتبة الصوت</a><a href="/docs/code">مكتبة البرمجة</a><a href="/docs/office" class="on">مكتبة الجداول والعروض</a>
+  <a href="/docs/cache">الكاش والاستعلامات</a><a href="/docs/queries">حساب الاستعلامات</a><a href="/docs/queries">حساب الاستعلامات</a><a href="/docs/items">قراءة الملفات والروابط</a><b>العرض</b><a href="/docs/player">رابط المشغل</a><a href="/docs/library">رابط المكتبة</a><a href="/docs/embed">كود التضمين</a><b>المرجع</b><a href="/docs/errors">الأخطاء والحدود</a><a href="/docs/faq">أسئلة شائعة</a></nav>
+  <main>
+    <div class="crumb">توثيق / المكتبات</div>
+    <h1>مكتبة التصميمات والجداول والعروض</h1>
+    <p class="lead">أربع عائلات ملفات ليها عارض واحد على صفحة بيضا: التصميمات الهندسية، الخطوط، العروض، والجداول. كل واحدة بترجع أربع روابط، والمكتبة تشتغل لوحدها على أي رابط.</p>
+
+    <h2>الروابط الأربعة</h2>
+    <p>أي رفع لملف من العائلات دي بيرجع في <code>urls</code> أربع روابط بالترتيب:</p>
+    <table>
+      <thead><tr><th>الاسم</th><th>الرابط</th><th>الاستعلامات</th></tr></thead>
+      <tbody>
+        <tr><td><code>downloadDrive</code></td><td>تحميل مباشر من درايف</td><td>صفر</td></tr>
+        <tr><td><code>driveFile</code></td><td>فتح الملف جوّه درايف</td><td>صفر</td></tr>
+        <tr><td><code>openPage</code></td><td><code>https://dev.core.kz.ci/open/?t=TOKEN</code> — صفحة بيضا: زر تحميل فوق، وبعده العارض</td><td>واحد</td></tr>
+        <tr><td><code>downloadSite</code></td><td><code>/d/TOKEN</code> تحميل من سيرفرنا</td><td>واحد</td></tr>
+      </tbody>
+    </table>
+
+    <h2>مثال الرد</h2>
+    <pre><code>{
+  "item": { "category": "sheet", "title": "درجات.xlsx", "size": 21434 },
+  "urls": {
+    "downloadDrive": "https://drive.usercontent.google.com/download?id=FILE_ID&amp;export=download",
+    "driveFile": "https://drive.google.com/file/d/FILE_ID/view",
+    "openPage": "https://dev.core.kz.ci/open/?t=tok_1",
+    "downloadSite": "https://dev-core-api.devcore228.workers.dev/d/tok_1"
+  }
+}</code></pre>
+
+    <h2>المكتبة CoreOffice 1.0</h2>
+    <p>ملف واحد: <code>https://dev.core.kz.ci/office.js</code>. مش محتاجة أي رابط من روابطنا: بتديها رابط ملفك أو بايتاته، وهي تعرضه. لو الملف <code>xlsx</code> أو <code>pptx</code> بتحتاج <code>archive.js</code> جنبها لأنها بتفك الحزمة في المتصفح.</p>
+    <pre><code>&lt;script src="https://dev.core.kz.ci/archive.js"&gt;&lt;/script&gt;
+&lt;script src="https://dev.core.kz.ci/office.js"&gt;&lt;/script&gt;
+&lt;div id="v"&gt;&lt;/div&gt;
+&lt;script&gt;
+  CoreOffice.mount(document.getElementById('v'), {
+    url: '/files/students.xlsx',
+    name: 'students.xlsx'
+  });
+&lt;/script&gt;</code></pre>
+
+    <h3>خيارات mount</h3>
+    <table>
+      <thead><tr><th>الخيار</th><th>الوظيفة</th></tr></thead>
+      <tbody>
+        <tr><td><code>url</code></td><td>رابط الملف (أي رابط، مش شرط بتاعنا)</td></tr>
+        <tr><td><code>bytes</code></td><td>بدل الرابط: ArrayBuffer أو Uint8Array أو File</td></tr>
+        <tr><td><code>name</code></td><td>اسم الملف — منه بتعرف النوع</td></tr>
+        <tr><td><code>mime</code></td><td>النوع من السيرفر لو مش معروف من الاسم</td></tr>
+        <tr><td><code>kind</code></td><td>تفرض النوع بنفسك: csv، xlsx، pptx، dxf، font…</td></tr>
+        <tr><td><code>maxRows</code></td><td>أقصى عدد أسطر تتعرض (افتراضي 500)</td></tr>
+        <tr><td><code>maxCols</code></td><td>أقصى عدد أعمدة (افتراضي 40)</td></tr>
+        <tr><td><code>accent</code></td><td>لون الرسم في ملفات DXF</td></tr>
+      </tbody>
+    </table>
+
+    <h3>دوال جاهزة</h3>
+    <pre><code>CoreOffice.kind('plan.dxf');                  // "dxf"
+CoreOffice.csv('a,b\n1,2');                   // [["a","b"],["1","2"]]
+await CoreOffice.xlsx('/students.xlsx');      // [{ name, rows }]
+await CoreOffice.pptx('/deck.pptx');          // [{ index, title, lines }]
+CoreOffice.dxf(dxfText);                      // عناصر الرسم</code></pre>
+
+    <h2>إيه اللي بيتعرض فعلًا</h2>
+    <table>
+      <thead><tr><th>النوع</th><th>العرض</th></tr></thead>
+      <tbody>
+        <tr><td>CSV / TSV</td><td>جدول بأعمدة A B C وصفوف مرقّمة، هيدر ثابت، أرقام على اليمين</td></tr>
+        <tr><td>XLSX</td><td>كل الصفحات في الملف بتبويبات، والخلية بقيمتها الحقيقية</td></tr>
+        <tr><td>PPTX</td><td>كل شريحة كارت فيه العنوان والنص</td></tr>
+        <tr><td>DXF</td><td>رسم على canvas بيتظبط على المقاس تلقائيًا (خطوط، متعدد الخطوط، دواير، أقواس، نصوص)</td></tr>
+        <tr><td>TTF / OTF / WOFF</td><td>عيّنة بالعربي والإنجليزي بخمسة مقاسات</td></tr>
+        <tr><td>XLS / PPT / KEY / NUMBERS / PSD / AI / DWG</td><td>صيغ مقفولة: زر التحميل فوق شغال، والعرض بيقول السبب</td></tr>
+      </tbody>
+    </table>
+
+    <h2>تغيير الشكل</h2>
+    <p>كل الألوان متغيرات CSS على الحاوية، فتقدر تغيّرها من غير ما تلمس المكتبة:</p>
+    <pre><code>&lt;div id="v" style="--co-accent:#b45309;--co-ink:#111827;--co-line:#e5e7eb"&gt;&lt;/div&gt;</code></pre>
+
+    <h2>ملاحظات</h2>
+    <ul>
+      <li>الملف بيتحمّل مرة واحدة لجهاز اللي بيفتحه، والفك بيحصل في المتصفح. السيرفر مابيعديش غير البايتات.</li>
+      <li>صفحة <code>/open</code> بتضيف <code>once=1</code> لطلب الملف، فالتحميل مابيتحسبش استعلام تاني.</li>
+      <li>العارض مابيعدّلش الملف: عرض وقراءة بس.</li>
+    </ul>
+  </main>
+</div>
+<script src="/docs/docs.js"></script>
+</body>
+</html>

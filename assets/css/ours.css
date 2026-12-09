@@ -1,0 +1,10 @@
+/* هيدر Core بالمقاس الأصلي */
+.ch-logo{width:34px!important;height:34px!important;background:url('/logo.png') center/contain no-repeat!important;border-radius:9px}
+.ch-brand{gap:9px}
+.ch-drawer-head .ch-logo{width:30px!important;height:30px!important}
+
+/* القائمة الجانبية: لوحة عريضة بعمودين زي Core */
+.ch-drawer-panel{width:min(94vw,720px)}
+.ch-drawer-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;padding:22px 22px 26px;align-content:start}
+.ch-drawer-txt small{display:block}
+@media(max-width:700px){.ch-drawer-body{grid-template-columns:1fr}.ch-drawer-txt small{display:none}}

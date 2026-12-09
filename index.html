@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Core Stream</title>
+<meta name="theme-color" content="#08080c">
+<meta name="description" content="Core Stream: ارفع فيديوهاتك وملفاتك وخد روابط جاهزة للتشغيل والتضمين والتحميل.">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/logo.png" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Core Stream">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/app-shell.css">
+<link rel="stylesheet" href="/desktop.css">
+<link rel="stylesheet" href="/projects.css">
+<link rel="stylesheet" href="/auth.css">
+</head>
+<body>
+
+<!-- شريط علوي: بيظهر جوه التطبيق بس -->
+<header class="topbar" id="topbar" hidden>
+  <button class="t-ic top-menu" id="menu-btn" aria-label="القائمة"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18"/></svg></button>
+  <div class="top-actions">
+    <button class="t-ic" id="theme-toggle-2" title="فاتح / داكن" aria-label="فاتح / داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg></button>
+    <button class="avatar" id="avatar" title="" data-view="account" aria-label="الحساب">؟</button>
+  </div>
+</header>
+
+<!-- القائمة الجانبية -->
+<aside class="sidebar" id="sidebar" hidden>
+  <div class="side-brand">
+    <div class="lg"><img src="/logo.png" alt=""><b>Core Stream</b></div>
+    <button class="collapse" id="side-collapse" aria-label="طي القائمة"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18"/></svg></button>
+  </div>
+
+  <div class="side-scroll">
+    <button class="side-search" id="side-search" type="button">
+      <span class="l"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>بحث</span></span>
+      <kbd>Ctrl K</kbd>
+    </button>
+
+    <button data-view="home" class="nav-item active"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .7-1.5l7-6a2 2 0 0 1 2.6 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>الرئيسية</span></button>
+    <button data-view="desktop" class="nav-item"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9l-.8-1.2A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/></svg><span>المكتب</span><small id="nav-count">0</small></button>
+
+    <button class="nav-item nav-fold open" id="fold-recent" type="button">
+      <span style="display:flex;align-items:center;gap:4px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>الأخيرة</span></span>
+      <span class="chev"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+    </button>
+    <div class="fold-body open" id="fold-recent-body"><div class="fold-in" id="recent-fold"></div></div>
+
+    <button data-view="apps" class="nav-item"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.8 2.2 8.6 3.9a1 1 0 0 1 0 1.8l-8.6 3.9a2 2 0 0 1-1.6 0L2.6 7.9a1 1 0 0 1 0-1.8l8.6-3.9a2 2 0 0 1 1.6 0z"/><path d="m22 17.7-9.2 4.1a2 2 0 0 1-1.6 0L2 17.7"/><path d="m22 12.7-9.2 4.1a2 2 0 0 1-1.6 0L2 12.7"/></svg><span>المشاريع</span></button>
+    <button data-view="keys" class="nav-item"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg><span>كل المفاتيح</span></button>
+    <a class="nav-item" href="/pricing" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span>التسعير</span></a>
+    <a class="nav-item" href="/docs/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>التوثيق</span></a>
+    <button data-view="upload" class="nav-item"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg><span>رفع جديد</span></button>
+  
+    <button class="nav-item nav-fold" id="fold-auth" data-view="auth" type="button">
+      <span style="display:flex;align-items:center;gap:4px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><span>مصادقة كور</span></span>
+      <span class="chev"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+    </button>
+    <div class="fold-body" id="fold-auth-body"><div class="fold-in" id="auth-fold">
+      <div class="fold-row"><button data-go="#auth/home">الرئيسية</button></div>
+      <div class="fold-row"><button data-go="#auth/library">المكتبة</button></div>
+      <div class="fold-row"><button data-go="#auth/projects">المشاريع</button></div>
+    </div></div>
+</div>
+
+  <div class="side-bottom">
+    <div class="side-icons">
+      <button id="theme-toggle" title="فاتح / داكن" aria-label="فاتح / داكن"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg></button>
+      <a href="https://core.kz.ci/#/contact" target="_blank" rel="noopener" title="الدعم" aria-label="الدعم"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></a>
+      <button id="keys-btn" title="كل المفاتيح" aria-label="كل المفاتيح" data-view="keys"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg></button>
+      <button id="side-search2" title="بحث" aria-label="بحث"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
+      <button id="gear-btn" title="الإعدادات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.5-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.5l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11a2 2 0 1 1 0 4z"/></svg></button>
+    </div>
+    <div class="pop" id="gear-pop">
+      <div class="pop-sec">
+        <button id="pop-theme"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg><span>تبديل المظهر</span></button>
+        <button data-view="account"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>الحساب</span></button>
+        <a href="/terms" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg><span>الشروط</span></a>
+        <a href="/privacy" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.7 9a1 1 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"/></svg><span>الخصوصية</span></a>
+        <a href="https://core.kz.ci/#/contact" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg><span>الدعم</span></a>
+      </div>
+    </div>
+    <button class="acct-chip" data-view="account" type="button">
+      <span class="acct-av" id="acct-av">؟</span>
+      <span class="acct-txt"><b id="acct-name">—</b><span id="side-user">الحساب والإعدادات</span></span>
+    </button>
+  </div>
+</aside>
+<div class="scrim" id="scrim" hidden></div>
+
+<main id="main">
+
+
+  <!-- 0) الرئيسية -->
+  <section class="view" id="view-home" hidden>
+    <div class="home-bg" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i><i class="s1"></i><i class="s2"></i><i class="s3"></i></div>
+    <div class="home-wrap">
+      <button class="home-chip" data-view="desktop" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg><span>مكتبك / ملفاتك ومشاريعك</span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.9 2.4a.5.5 0 0 1 .2 0l1.5 4.6a2 2 0 0 0 1.3 1.3l4.6 1.5a.5.5 0 0 1 0 1l-4.6 1.5a2 2 0 0 0-1.3 1.3l-1.5 4.6a.5.5 0 0 1-1 0L8.6 13.6a2 2 0 0 0-1.3-1.3L2.7 10.8a.5.5 0 0 1 0-1l4.6-1.5a2 2 0 0 0 1.3-1.3z"/></svg></button>
+      <h2 class="home-title">كل محتواك. رابط واحد.</h2>
+
+      <div class="in-card-wrap up-wrap" id="home-drop">
+        <div class="in-card-glow"></div>
+        <div class="in-card up-card">
+          <button class="up-zone" id="home-pick" type="button">
+            <span class="up-ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13v8"/><path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2"/><path d="m8 17 4-4 4 4"/></svg></span>
+            <span class="up-txt"><b>ارفع ملف</b><span>فيديو، صورة، PDF، HTML أو أي ملف · اسحب الملف هنا وأفلته</span></span>
+          </button>
+          <div class="in-row">
+            <div class="in-left">
+              <button class="in-ic" id="home-attach" type="button" title="اختيار ملف" aria-label="اختيار ملف"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.4 11.05 12.25 20.2a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button>
+              <span class="up-type">كل الصيغ</span>
+            </div>
+            <div class="in-right">
+              <button class="in-send" id="home-send" type="button" aria-label="ارفع"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <input type="file" id="home-file" hidden>
+<div class="search-results" id="home-results" hidden></div>
+
+      <div class="sect">
+        <div class="sect-head"><h2>مشاريعك</h2><button data-view="apps" type="button">عرض الكل ←</button></div>
+        <div class="carousel" id="home-projects"><div class="car-track" id="car-track"></div></div>
+      </div>
+
+      <div class="sect">
+        <div class="sect-head"><h2>إحصائياتك</h2></div>
+        <div class="chart-card" id="home-chart"></div>
+      </div>
+    
+      <footer class="in-footer">
+        <div class="in-footer-top">
+          <div class="in-footer-brand"><img src="/logo.png" alt=""><span><b>Core Stream</b><small>مشاركة المحتوى، ببساطة.</small></span></div>
+          <div class="in-footer-cols">
+            <div><b>التعلّم</b><a href="/docs/">التوثيق</a><a href="/docs/quickstart">البدء السريع</a><a href="/docs/upload">رفع الملفات</a><a href="/docs/keys">المفاتيح</a><a href="/docs/browser">من المتصفح</a><a href="/docs/server">السيرفر والدمج</a></div>
+            <div><b>المرجع</b><a href="/files">الملفات المدعومة</a><a href="/errors">الأخطاء</a><a href="/docs/faq">الأسئلة الشائعة</a><a href="/docs/library">المكتبة</a><a href="/docs/player">المشغل</a><a href="/docs/embed">التضمين</a><a href="/docs/archive">مكتبة الحزم</a><a href="/docs/audio">مكتبة الصوت</a><a href="/docs/code">مكتبة البرمجة</a><a href="/docs/office">مكتبة الجداول والعروض</a><a href="/docs/documents">المستندات والكتب</a><a href="/docs/pdf">PDF والاستوديو</a><a href="/docs/cache">الكاش والاستعلامات</a><a href="/docs/queries">حساب الاستعلامات</a></div>
+            <div><b>المنصة</b><a href="/pricing">التسعير</a><a href="/help">المساعدة</a><a href="/privacy">سياسة الخصوصية</a><a href="/terms">شروط الاستخدام</a><a href="/about">عن Core Stream</a><a href="https://core.kz.ci/#/contact" target="_blank" rel="noopener">تواصل معنا</a></div>
+          </div>
+        </div>
+        <div class="in-footer-bottom"><span>© Core Stream · جزء من منظومة <a href="https://core.kz.ci" target="_blank" rel="noopener">Core</a></span></div>
+      </footer>
+</div>
+  </section>
+
+  <!-- آخر الصفحات -->
+  <section class="view" id="view-search" hidden>
+    <div class="sr-wrap">
+      <div class="sr-bar">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="search-page-q" type="search" placeholder="ابحث في ملفاتك ومشاريعك…" autocomplete="off">
+        <button id="search-close" type="button" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="sr-body" id="search-page-results"><p class="empty">اكتب حرفين على الأقل.</p></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-recent" hidden>
+    <div class="home-greet"><div><h1>آخر الصفحات</h1><p>كل صفحة زرتها في التطبيق، بترتيب آخر زيارة.</p></div></div>
+    <div class="recent-list" id="recent-list"></div>
+  </section>
+
+  <!-- 1) الترحيب -->
+  <section class="view" id="view-welcome">
+    <header class="public-nav"><a class="brand" href="/"><img src="/logo.png" class="brand-logo" alt=""><bdi dir="ltr">Core <span>Stream</span></bdi></a><nav><a href="#features">المميزات</a><a href="/about">عن Stream</a><a href="/docs">التوثيق</a><a href="/privacy">الخصوصية</a></nav><button class="btn nav-login" id="nav-login">تسجيل الدخول</button></header>
+    <div class="landing-hero">
+      <div class="hero-copy"><p class="kicker"><i></i> مساحة إبداعك، من Core</p><h1>كل محتواك.<br><em>رابط واحد.</em></h1><p class="lead">ارفع الفيديوهات والملفات بأمان، وشاركها وشغّلها وضمّنها بسهولة. أدواتك الإبداعية في مكان واحد.</p><button class="btn primary lg" id="start-btn">ابدأ الآن <span>←</span></button><p class="fine">دخول آمن بحساب Core · بدون كلمة سر إضافية</p><div class="hero-proof"><span>✦</span> خصوصيتك أولاً <b>·</b> روابط جاهزة للمشاركة</div></div>
+      <div class="showcase" aria-label="استكشف مزايا Core Stream"><div class="showcase-glow"></div><button class="slide-card slide-back" data-slide="prev" aria-label="السابق"><img src="/img-3e7fd8e72623.jpg" alt="عرض موسيقي"><span>شارك لحظاتك</span></button><div class="slide-card slide-main" id="hero-slide"><img id="hero-image" src="/img-33778e1c5149.jpg" alt="محتوى رقمي"><div class="slide-shade"></div><div class="slide-caption"><small id="slide-tag">CORE STREAM · 01</small><h3 id="slide-title">مساحتك الرقمية<br>بلا حدود</h3><p>ارفع. نظّم. شارك.</p></div><div class="floating-file">▶ <span>الفيديو جاهز للمشاركة</span><b>✓</b></div></div><button class="slide-card slide-front" data-slide="next" aria-label="التالي"><img src="/img-84702a5d7cf5.jpg" alt="عمل إبداعي"><span>ارفع من أي مكان</span></button><div class="slide-controls"><button data-slide="prev" aria-label="السابق">‹</button><div id="slide-dots"><i class="on"></i><i></i><i></i></div><button data-slide="next" aria-label="التالي">›</button></div></div>
+    </div>
+    <section class="feature-strip" id="features"><div><span class="feature-icon">↗</span><b>روابط جاهزة</b><small>مشاهدة وتضمين وتحميل</small></div><div><span class="feature-icon">▣</span><b>مكتبتك مرتبة</b><small>كل ملفاتك في مكان واحد</small></div><div><span class="feature-icon">⌑</span><b>تحكم كامل</b><small>أنت تختار ما تشاركه</small></div></section>
+    <section class="below-hero about-stream" id="about-stream"><div><p class="kicker">CORE / STREAM / رؤيتنا</p><h2>المحتوى يتحرك.<br><em>وأنت في مركزه.</em></h2></div><p>Core Stream أداة لإدارة المحتوى ومشاركته، ضمن منظومة Core التي تجمع خدمات رقمية مستقلة ومترابطة. نؤمن أن رفع ملف أو مشاركة فيديو لا ينبغي أن يتحول إلى مهمة معقدة؛ لذلك نجمع مكتبتك وروابطك وأدوات المطور في تجربة واحدة واضحة.</p><a href="https://core.kz.ci/#/about" target="_blank" rel="noopener">اقرأ عن منظومة Core ↗</a></section>
+    <section class="home-details"><div class="section-heading"><p class="kicker">تجربة واحدة، استخدامات كثيرة</p><h2>أدواتك اليومية، <em>مرتبة.</em></h2><p>ابدأ ببساطة، ثم استخدم التفاصيل عندما تحتاجها.</p></div><div class="detail-grid"><article><span>01 / UPLOAD</span><h3>ارفع بطريقتك</h3><p>ارفع الفيديوهات والملفات من مكان واحد. الفيديوهات تُرفع إلى YouTube كغير مدرجة، والملفات إلى مساحة Drive المخصصة للتطبيق، بعد موافقتك على الصلاحيات المطلوبة.</p></article><article><span>02 / SHARE</span><h3>شارك برابط مناسب</h3><p>احصل على روابط تشغيل وتضمين وتحميل لتوصيل المحتوى إلى موقعك أو جمهورك، دون الحاجة إلى البحث عن الملف في كل مرة.</p></article><article><span>03 / ORGANIZE</span><h3>مكتبتك تحت السيطرة</h3><p>راجع ملفاتك بحسب النوع، وتابع المساحة والعناصر، وأدر المحتوى والاتصالات من لوحة واحدة.</p></article><article><span>04 / BUILD</span><h3>مصمم للمطورين أيضًا</h3><p>أنشئ مفاتيح API بصلاحيات تختارها واربط مكتبتك بتطبيقاتك. راجع التوثيق قبل دمج الخدمة.</p></article></div></section>
+    <section class="faq-section" id="faq"><div class="section-heading"><p class="kicker">إجابات واضحة</p><h2>أسئلة <em>شائعة</em></h2></div><div class="faq-list"><details><summary>هل أحتاج إلى حساب جديد؟</summary><p>لا. تسجيل الدخول يتم باستخدام حساب Core، وتتم إعادتك إلى Core Stream بعد التفويض.</p></details><details><summary>أين تُحفظ الملفات والفيديوهات؟</summary><p>الفيديوهات تُرفع إلى قناة YouTube المرتبطة بحسابك كغير مدرجة، والملفات الأخرى تُحفظ في Google Drive وفق الصلاحيات التي توافق عليها.</p></details><details><summary>هل الفيديوهات عامة؟</summary><p>تُرفع افتراضيًا كغير مدرجة، أي لا تظهر عادةً في البحث العام، لكن من يملك الرابط يستطيع مشاهدتها. راجع إعدادات YouTube قبل مشاركة الرابط.</p></details><details><summary>هل يمكنني استخدام روابط التضمين وواجهة API؟</summary><p>نعم، يمكنك نسخ الروابط الجاهزة، وإنشاء مفاتيح API بصلاحيات محددة من صفحة التطبيقات. لا تشارك مفاتيحك علنًا.</p></details><details><summary>كيف أفصل حساب Google أو أحذف بياناتي؟</summary><p>يمكنك إدارة الاتصالات من صفحة الحساب، أو إزالة وصول Core Stream من إعدادات حساب Google. تفاصيل الاحتفاظ والحذف موضحة في سياسة الخصوصية.</p></details><details><summary>هل Core Stream تابع لـ Google؟</summary><p>لا. Core Stream خدمة مستقلة ضمن منظومة Core، وتتكامل مع خدمات Google لتقديم بعض الوظائف.</p></details></div></section>
+  </section>
+
+  <!-- 2) الدخول -->
+  <section class="view" id="view-login" hidden>
+    <div class="card narrow login-card">
+      <img src="/core-mark.png" alt="شعار Core" class="login-core-logo">
+      <p class="kicker">CORE ACCOUNT / STREAM</p>
+      <h2>مرحباً بعودتك</h2>
+      <p class="lead">سجّل الدخول إلى Core لمتابعة استخدام Stream.</p>
+      <p class="lead">هتفتح لك صفحة Core، تسجل دخول، وترجع هنا على طول.</p>
+      <button class="btn core-btn" id="login-btn">
+        <img class="core-login-icon" src="/core-icon.png" alt=""> تسجيل الدخول باستخدام Core
+      </button>
+      <p class="fine">باستخدامك الخدمة إنت موافق على <a href="/terms">شروط الاستخدام</a> و<a href="/privacy">سياسة الخصوصية</a>.</p>
+    </div>
+  </section>
+
+  <!-- خطوات التسجيل -->
+  <section class="view" id="view-onboard" hidden>
+    <div class="steps" id="steps">
+      <div class="step" data-step="1"><i>1</i><span>الدخول</span></div>
+      <div class="step" data-step="2"><i>2</i><span>نوعك</span></div>
+      <div class="step" data-step="3"><i>3</i><span>الاستخدام</span></div>
+      <div class="step" data-step="4"><i>4</i><span>الصلاحيات</span></div>
+    </div>
+
+    <div class="card narrow" id="onboard-body"></div>
+  </section>
+
+  <!-- 3) الرفع -->
+  <section class="view" id="view-upload" hidden>
+    <div class="view-head">
+      <h1>رفع جديد</h1>
+      <p>الفيديو بيروح على YouTube غير مدرج، وباقي الملفات بتروح على Drive.</p>
+    </div>
+    <div class="card">
+      <label class="drop" id="drop">
+        <input type="file" id="file" hidden>
+        <span class="drop-icon">⬆</span>
+        <b id="drop-title">اختار ملف أو اسحبه هنا</b>
+        <span class="fine" id="drop-sub">فيديو، صورة، PDF، نص، HTML، أو أي ملف تاني</span>
+      </label>
+
+      <label class="field"><span>العنوان</span><input id="title" placeholder="اسم الفيديو أو الملف"></label>
+
+      <div class="modes" id="modes"></div>
+
+      <div class="progress" id="progress" hidden><i id="progress-bar"></i></div>
+      <button class="btn primary lg" id="upload-btn" disabled>ارفع</button>
+      <p class="err" id="upload-err" hidden></p>
+    </div>
+
+    <div class="card" id="result-card" hidden>
+      <h2>جاهز ✓</h2>
+      <div id="result-links" class="links"></div>
+    </div>
+  </section>
+
+  <!-- 4) المكتبة -->
+  <section class="view" id="view-desktop" hidden>
+    <div class="dk-bar">
+      <button class="dk-back" id="dk-back" hidden><span>→</span> رجوع</button>
+      <div class="dk-title"><b id="dk-title">المكتب</b><span id="dk-sub"></span></div>
+      <div class="dk-search"><span>⌕</span><input id="dk-search" type="search" placeholder="اكتب اسم المجلد أو الملف…" aria-label="بحث في المكتب"></div>
+    </div>
+    <div class="dk-tools"><div class="dk-crumbs" id="dk-crumbs"></div>
+      <div class="dk-actions">
+        <button class="dk-lay" id="dk-upload" hidden>رفع ملفات</button>
+        <input type="file" id="dk-upload-file" multiple hidden>
+        <button class="dk-lay" id="dk-layout">عرض قائمة</button>
+      </div></div>
+    <div class="dk-grid" id="dk-grid"></div>
+    <button class="dk-system" id="dk-system">
+      <span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9l-.8-1.2A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/></svg></span>
+      <span class="txt"><b>مجلد النظام</b><span id="dk-sys-sub">كل الملفات وكل المجلدات</span></span>
+      <span class="go">←</span>
+    </button>
+  </section>
+
+  <section class="view" id="view-library" hidden>
+    <div class="view-head">
+      <h1>المكتبة</h1>
+      <p>كل اللي رفعته، مقسّم بنوع الملف.</p>
+    </div>
+    <div class="store" id="store">
+      <div class="store-top"><span id="store-used">…</span><span id="store-left"></span></div>
+      <div class="store-bar"><i id="store-fill"></i></div>
+    </div>
+    <div class="folders" id="folders"></div>
+    <div class="grid" id="library-grid"></div>
+    <p class="empty" id="library-empty" hidden>مفيش حاجة هنا لسه. ابدأ برفع ملف من صفحة الرفع.</p>
+  </section>
+
+  <!-- 5) التطبيقات -->
+  <section class="view" id="view-apps" hidden>
+    <div class="pj-head">
+      <h1>المشاريع</h1>
+      <button class="btn primary pj-new" id="prj-new">+ مشروع جديد</button>
+    </div>
+    <div class="pj-grid" id="apps-list"></div>
+  </section>
+
+  <section class="view" id="view-project" hidden></section>
+  <section class="view" id="view-keys" hidden></section>
+
+  <!-- 6) الحساب -->
+  <section class="view" id="view-auth" hidden></section>
+
+  <section class="view" id="view-account" hidden>
+    <div class="ac-head">
+      <button class="dk-back" id="ac-back" hidden><span>→</span> رجوع</button>
+      <h1 id="ac-title">الحساب</h1>
+    </div>
+    <div class="ac-search"><span>${'⌕'}</span><input id="ac-q" type="search" placeholder="ابحث في الإعدادات…" aria-label="بحث في الإعدادات"></div>
+    <div id="ac-body"></div>
+  </section>
+
+</main>
+
+<footer class="footer home-footer"><div class="footer-in"><div class="footer-brand"><img src="/logo.png" alt="" class="footer-logo"><span><b>Core Stream</b><small>مشاركة المحتوى، ببساطة.</small></span></div><div class="footer-columns"><div><b>استكشف</b><a href="#features">المميزات</a><a href="#about-stream">عن Stream</a><a href="#faq">الأسئلة الشائعة</a><a href="/docs/">التوثيق</a></div><div><b>المرجع</b><a href="/pricing">التسعير</a><a href="/files">الملفات المدعومة</a><a href="/errors">الأخطاء</a><a href="/help">المساعدة</a></div><div><b>المعلومات</b><a href="/privacy">سياسة الخصوصية</a><a href="/terms">شروط الاستخدام</a><a href="https://core.kz.ci/#/contact" target="_blank" rel="noopener">تواصل معنا</a></div><div><b>منظومة Core</b><a href="https://core.kz.ci/#/about" target="_blank" rel="noopener">عن Core</a><a href="https://core.kz.ci/#/apps" target="_blank" rel="noopener">التطبيقات</a><a href="https://core.kz.ci/#/updates" target="_blank" rel="noopener">التحديثات</a></div></div><div class="footer-bottom"><span>© Core Stream · جزء من منظومة <a href="https://core.kz.ci" target="_blank" rel="noopener">Core</a></span><a href="#view-welcome">العودة للأعلى ↑</a></div></div></footer>
+
+<div class="toast" id="toast" hidden></div>
+<script src="/file-url.js"></script>
+<script src="/app.js"></script>
+<script src="/desktop.js"></script>
+<script src="/projects.js"></script>
+<script src="/account.js"></script>
+<script src="/auth.js"></script>
+</body>
+</html>

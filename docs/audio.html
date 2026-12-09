@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مكتبة الصوت — توثيق Core Stream</title>
+<meta name="description" content="أربع روابط لكل ملف صوتي، ومكتبة CoreAudio اللي بتشغّل الصوت في أي موقع بستة أشكال وبدون أي علامة للمنصة.">
+<link rel="stylesheet" href="/docs/docs.css">
+<link rel="icon" href="/logo.png">
+<link rel="stylesheet" href="/footer.css">
+</head>
+<body>
+<div class="dx-top"><div class="dx-top-in">
+  <a href="/" style="color:var(--ink);font-weight:700;text-decoration:none">Core Stream</a>
+  <b style="color:var(--muted);font-weight:400">/ توثيق</b>
+  <span class="sp"></span>
+  <a href="/docs">الرئيسية</a>
+  <a href="/app">التطبيق</a>
+  <button id="th" style="background:none;border:1px solid var(--line);border-radius:9px;padding:5px 10px;color:var(--muted);cursor:pointer;font:inherit;font-size:13px">فاتح / داكن</button>
+</div></div>
+<div class="dx">
+  <nav class="dx-nav"><b>البداية</b><a href="/docs/index">نظرة عامة</a><a href="/docs/quickstart">البدء السريع</a><b>المفاتيح</b><a href="/docs/keys">المشاريع والمفاتيح</a><a href="/docs/server">السيرفر والدمج</a>
+<a href="/docs/browser">الاستخدام من المتصفح</a><b>الرفع</b><a href="/docs/upload">رفع ملف</a><a href="/docs/images">روابط الصور</a><a href="/docs/archive">مكتبة الحزم</a><a href="/docs/audio">مكتبة الصوت</a><a href="/docs/code">مكتبة البرمجة</a><a href="/docs/office">مكتبة الجداول والعروض</a><a href="/docs/documents">المستندات والكتب</a><a href="/docs/pdf">PDF والاستوديو</a><a href="/docs/items">قراءة الملفات والروابط</a><b>العرض</b><a href="/docs/player">رابط المشغل</a><a href="/docs/library">رابط المكتبة</a><a href="/docs/embed">كود التضمين</a><b>المرجع</b><a href="/docs/errors">الأخطاء والحدود</a><a href="/docs/faq">أسئلة شائعة</a></nav>
+  <main>
+    <div class="crumb">توثيق / الصوت</div>
+    <h1>مكتبة الصوت</h1>
+    <p class="lead">أي ملف صوتي ترفعه بيرجعلك أربع روابط، وواحد منهم صفحة تشغيل جاهزة على موقعنا. المشغل نفسه مكتبة واحدة اسمها <code>CoreAudio</code> تقدر تحطها في أي موقع وتغيّر شكلها بالكامل.</p>
+
+<h2>الرد اللي بيرجعلك</h2>
+<pre><code>POST /v1/upload   (multipart: file=song.mp3)
+
+201 {
+  "item": { "category": "audio", "title": "song.mp3", "size": 4210392, "mime": "audio/mpeg" },
+  "urls": {
+    "downloadDrive": "https://drive.usercontent.google.com/download?id=…",
+    "driveFile":     "https://drive.google.com/file/d/…/view",
+    "openPage":      "https://dev.core.kz.ci/open/?t=TOKEN",
+    "downloadSite":  "https://dev-core-api.devcore228.workers.dev/d/TOKEN"
+  }
+}</code></pre>
+
+<h2>الروابط الأربعة بالترتيب</h2>
+<table>
+<tr><th>الرابط</th><th>بيعمل إيه</th><th>العدّ</th></tr>
+<tr><td><code>downloadDrive</code></td><td>تحميل الملف من Drive على طول، من غير ما يعدي علينا</td><td>ولا حاجة</td></tr>
+<tr><td><code>driveFile</code></td><td>بيفتح الملف جوّه Drive نفسه</td><td>ولا حاجة</td></tr>
+<tr><td><code>openPage</code></td><td>صفحة تشغيل على موقعنا: شريط تنزيل من ٠ لـ ١٠٠ وبعدين المشغل</td><td>استعلام واحد</td></tr>
+<tr><td><code>downloadSite</code></td><td>تحميل مباشر من سيرفرنا</td><td>استعلام واحد</td></tr>
+</table>
+<div class="note"><b>الملاحظة المهمة:</b> رابطين Drive مابيعدّوش علينا خالص، فمابيتحسبوش استعلام. الاتنين بتوعنا بيتحسبوا استعلام واحد كل واحد. والصفحة نفسها لما تنزّل الملف لجهازك مابتحسبش استعلام تاني.</div>
+
+<h2>صفحة التشغيل</h2>
+<p>افتح <code>https://dev.core.kz.ci/open/?t=TOKEN</code> في المتصفح:</p>
+<p>أول حاجة اسم الملف وحجمه في نص الصفحة، وشريط بينزّل من ٠٪ لـ ١٠٠٪ وهو بينزّل الملف على جهاز الزائر، وبعدها يظهر المشغل: تشغيل، تقديم وتأخير ١٠ ثواني، شريط تقدم، صوت، تحميل، ومشاركة.</p>
+<p>الصفحة بيضاء، مفيش فيها شعار ولا فوتر ولا اسم المنصة ولا أي رابط ليها. اللي بيفتحها بيشوف ملفه هو وبس.</p>
+<p>وتحت المشغل زر صغير <b>تغيير الشكل</b> بيخليك تبدّل السكن واللون وتشوف الشكل قبل ما تختاره لموقعك.</p>
+
+<h2>المكتبة في موقعك</h2>
+<p>سطر واحد وبعدها بتنادي المشغل:</p>
+<pre><code>&lt;div id="player"&gt;&lt;/div&gt;
+&lt;script src="https://dev.core.kz.ci/audio.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  CoreAudio.mount('#player', {
+    src: 'https://…/song.mp3',
+    title: 'سورة الكهف',
+    size: 4210392,
+    skin: 'card',
+    accent: '#0f766e',
+    download: true,
+    share: true
+  });
+&lt;/script&gt;</code></pre>
+
+<h2>كل الخيارات</h2>
+<table>
+<tr><th>الخيار</th><th>الافتراضي</th><th>بيعمل إيه</th></tr>
+<tr><td><code>src</code></td><td>—</td><td>رابط الملف الصوتي (مطلوب)</td></tr>
+<tr><td><code>title</code></td><td>ملف صوتي</td><td>الاسم اللي يظهر فوق</td></tr>
+<tr><td><code>size</code></td><td>—</td><td>الحجم بالبايت، بيظهر جنب النوع</td></tr>
+<tr><td><code>artwork</code></td><td>غلاف تلقائي</td><td>رابط صورة بدل الغلاف اللي بنرسمه</td></tr>
+<tr><td><code>type</code></td><td>من الاسم</td><td>تحدد النوع بنفسك: quran, music, mic, lecture, voice, nature, headphones</td></tr>
+<tr><td><code>skin</code></td><td>card</td><td>minimal, card, glass, dark, square, wave</td></tr>
+<tr><td><code>accent</code></td><td>لون النوع</td><td>أي لون CSS</td></tr>
+<tr><td><code>download</code></td><td>true</td><td>false يخفي زر التحميل، أو رابط مختلف</td></tr>
+<tr><td><code>share</code></td><td>true</td><td>false يخفي زر المشاركة</td></tr>
+<tr><td><code>skip</code></td><td>true</td><td>false يخفي أزرار ±١٠ ثواني</td></tr>
+<tr><td><code>volume</code></td><td>true</td><td>false يخفي الصوت</td></tr>
+<tr><td><code>times</code></td><td>true</td><td>false يخفي الوقت الحالي والمدة</td></tr>
+<tr><td><code>width</code></td><td>عرض الأب</td><td>رقم بالبكسل أو أي قيمة CSS</td></tr>
+<tr><td><code>autoplay</code></td><td>false</td><td>يبدأ لوحده (المتصفح ممكن يمنعه)</td></tr>
+<tr><td><code>loop</code></td><td>false</td><td>يعيد من الأول</td></tr>
+</table>
+
+<h2>الأشكال الستة</h2>
+<table>
+<tr><th>السكن</th><th>شكله</th></tr>
+<tr><td><code>minimal</code></td><td>سطر رفيع زي شريط تشغيل المتصفح</td></tr>
+<tr><td><code>card</code></td><td>كارت فيه الغلاف والاسم والشريط والأزرار</td></tr>
+<tr><td><code>glass</code></td><td>زجاج شفاف فوق تدرج من لونك</td></tr>
+<tr><td><code>dark</code></td><td>داكن هادي</td></tr>
+<tr><td><code>square</code></td><td>مربع ١:١ بمقاس واحد، الغلاف هو الخلفية</td></tr>
+<tr><td><code>wave</code></td><td>موجات صوت حقيقية بتتحرك مع الملف</td></tr>
+</table>
+<p>تبديل السكن بعد ما المشغل يشتغل: <code>player.setSkin('glass')</code>، واللون <code>player.setAccent('#7c3aed')</code>، والإغلاق <code>player.destroy()</code>.</p>
+
+<h2>محرك الأيقونات</h2>
+<p>المكتبة بتقرأ اسم الملف وتختار نوعه لوحدها: كلمات زي «قرآن، تلاوة، سورة» تطلع أيقونة مصحف، و«أغنية، موسيقى، لحم» تطلع نوتة، و«بودكاست، حلقة، انترفيو» تطلع ميكروفون، و«محاضرة، درس، خطبة» تطلع قبعة تخرج، و«تسجيل، مذكرة، اجتماع» تطلع موجات، و«مطر، بحر، طبيعة» تطلع موجات بحر. ولو مفيش كلمة معروفة بتطلع سماعة.</p>
+<pre><code>CoreAudio.iconFor('سورة الكهف - تلاوة.mp3')
+// { key: 'quran', label: 'قرآن وتلاوة', svg: '…' }
+
+CoreAudio.iconFor('podcast-ep-12.mp3').key   // 'mic'
+CoreAudio.iconFor('random-file.mp3').key     // 'headphones'</code></pre>
+<p>الغلاف بيتولد SVG من لون النوع، فمفيش صورة بتتحمل من النت ومفيش حاجة بتظهر مكسورة. عايز صورة تانية؟ مرّر <code>artwork</code>.</p>
+
+<h2>تغيير الشكل بالكامل</h2>
+<p>المكتبة بتحقن ستايل واحد، وكل حاجة فيه متغيرات CSS تقدر تغلبها من موقعك:</p>
+<pre><code>#player .ca { --ca-accent: #be123c; border-radius: 22px; }
+#player .ca-title { font-size: 16px; }
+#player .ca-play { width: 46px; height: 46px; }</code></pre>
+
+<h2>داخل React أو Vue أو أي إطار</h2>
+<pre><code>useEffect(() =&gt; {
+  const player = CoreAudio.mount(ref.current, { src, title });
+  return () =&gt; player.destroy();
+}, []);</code></pre>
+
+<h2>أمثلة جاهزة</h2>
+<p>صفحة تشغيل جاهزة للنسخ في أي فورم أو زر: <code>https://dev.core.kz.ci/open/?t=TOKEN</code></p>
+<p>ولو حابب تختار الشكل من الرابط على طول: <code>https://dev.core.kz.ci/open/?t=TOKEN&amp;p=glass</code></p>
+<p>الملفات المدعومة للصوت في <a href="/files">الملفات المدعومة</a>، وأكواد الأخطاء في <a href="/docs/errors">الأخطاء والحدود</a>، والعدّ بالتفصيل في <a href="/docs/cache">الكاش والاستعلامات</a><a href="/docs/queries">حساب الاستعلامات</a><a href="/docs/queries">حساب الاستعلامات</a>.</p>
+  </main>
+</div>
+<script>
+  var t = localStorage.getItem('cs.theme') || 'light';
+  document.documentElement.dataset.theme = t;
+  document.getElementById('th').onclick = function () {
+    var n = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = n;
+    localStorage.setItem('cs.theme', n);
+  };
+  document.querySelectorAll('pre').forEach(function (pre) {
+    var b = document.createElement('button');
+    b.className = 'copy';
+    b.textContent = 'نسخ';
+    b.onclick = function () {
+      navigator.clipboard.writeText(pre.querySelector('code').innerText);
+      b.textContent = 'تم';
+      setTimeout(function () { b.textContent = 'نسخ'; }, 1200);
+    };
+    pre.appendChild(b);
+  });
+</script>
+</body></html>

@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>عرض الملف · Core Stream</title>
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<style>
+  :root { --bg:#08080c; --panel:#0e0e14; --ink:#f2f2f6; --muted:#9a9aab; --line:#1e1e28; --accent:#3ea6ff; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; min-height:100%; background:var(--bg); color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif; }
+  .bar { position:sticky; top:0; z-index:5; height:48px; display:flex; align-items:center; gap:10px; padding:0 12px; background:#0a0a0f; border-bottom:1px solid var(--line); }
+  .bar img { width:20px; height:20px; border-radius:5px; }
+  .bar .t { flex:1; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#d6d6e0; }
+  .bar a, .bar button { color:var(--muted); background:transparent; border:1px solid var(--line); border-radius:8px; padding:6px 10px; font-size:12px; text-decoration:none; cursor:pointer; font-family:inherit; }
+  .bar a:hover, .bar button:hover { color:#fff; border-color:#333; }
+  .tabs { display:flex; gap:6px; padding:10px 12px 0; max-width:1000px; margin:0 auto; }
+  .tabs button { background:transparent; border:1px solid var(--line); color:var(--muted); padding:7px 14px; border-radius:9px; font-size:12.5px; cursor:pointer; font-family:inherit; }
+  .tabs button.on { color:#0a0a0f; background:var(--ink); border-color:var(--ink); font-weight:600; }
+  .wrap { max-width:1000px; margin:0 auto; padding:14px 12px 60px; }
+  .prog { max-width:520px; margin:80px auto; text-align:center; color:var(--muted); font-size:13px; }
+  .prog .track { height:6px; background:#17171f; border-radius:6px; overflow:hidden; margin-bottom:10px; }
+  .prog .track i { display:block; height:100%; width:0; background:var(--accent); transition:width .2s; }
+  .sheet { background:#fff; color:#16161c; border-radius:12px; padding:34px 40px; line-height:2; font-size:15.5px; box-shadow:0 20px 60px rgba(0,0,0,.45); }
+  .sheet h1 { font-size:20px; margin:0 0 18px; }
+  .sheet p { margin:0 0 14px; white-space:pre-wrap; }
+  .editor { width:100%; min-height:60vh; background:#0b0b11; color:#e8e8f0; border:1px solid var(--line); border-radius:12px; padding:16px; font:13px/1.9 ui-monospace,Menlo,Consolas,monospace; direction:ltr; text-align:left; }
+  .code { background:#0b0b11; border:1px solid var(--line); border-radius:12px; padding:16px; overflow:auto; max-height:72vh; font:13px/1.85 ui-monospace,Menlo,Consolas,monospace; direction:ltr; text-align:left; white-space:pre; }
+  .code mark { background:#ffd54a; color:#111; border-radius:3px; }
+  .tools { display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
+  .tools input { flex:1; min-width:160px; background:#0b0b11; border:1px solid var(--line); color:var(--ink); border-radius:9px; padding:9px 12px; font-family:inherit; font-size:13px; }
+  .tools button { background:#14141c; color:#cfcfda; border:1px solid var(--line); border-radius:9px; padding:9px 13px; font-size:12.5px; cursor:pointer; font-family:inherit; }
+  .tools button.p { background:var(--ink); color:#0a0a0f; border-color:var(--ink); font-weight:600; }
+  .imgwrap { display:flex; align-items:center; justify-content:center; min-height:70vh; background:#000; border-radius:12px; }
+  .imgwrap img { max-width:100%; max-height:78vh; object-fit:contain; }
+  iframe.pdf { width:100%; height:80vh; border:0; border-radius:12px; background:#222; }
+  iframe.prev { width:100%; height:70vh; border:1px solid var(--line); border-radius:12px; background:#fff; }
+  .foot { text-align:center; font-size:11.5px; color:#6f6f80; padding:26px 0 10px; }
+  .foot a { color:#8a8a9c; text-decoration:none; margin:0 8px; }
+  .note { color:var(--muted); font-size:12.5px; }
+  table.j { width:100%; border-collapse:collapse; font-size:13px; background:#0b0b11; border-radius:10px; overflow:hidden; }
+  table.j th, table.j td { border-bottom:1px solid var(--line); padding:8px 10px; text-align:right; }
+  table.j th { background:#14141c; }
+  .toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#16161f; border:1px solid var(--line); color:var(--ink); padding:10px 16px; border-radius:10px; font-size:12.5px; opacity:0; transition:opacity .25s; }
+  .toast.on { opacity:1; }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <img src="/favicon-32.png" alt="">
+    <span class="t" id="title">…</span>
+    <a id="dl" href="#" download>⬇ تحميل</a>
+  </div>
+  <div id="tabs" class="tabs" hidden></div>
+  <div class="wrap" id="body">
+    <div class="prog"><div class="track"><i id="fill"></i></div><span id="pct">0%</span></div>
+  </div>
+  <div class="foot">
+    <a href="https://dev.core.kz.ci/docs" target="_blank" rel="noopener">التوثيق والـ API</a>
+    <a href="https://dev.core.kz.ci/privacy" target="_blank" rel="noopener">الخصوصية</a>
+    <a href="https://dev.core.kz.ci/terms" target="_blank" rel="noopener">الشروط</a>
+    <a href="#" id="refresh">تحديث</a>
+  </div>
+<div class="toast" id="toast"></div>
+<script src="/cache.js"></script>
+<script>
+const API = 'https://dev-core-api.devcore228.workers.dev';
+const q = new URLSearchParams(location.search);
+const tok = q.get('t') || q.get('token') || '';
+const body = document.getElementById('body');
+const tabsBox = document.getElementById('tabs');
+const CODE = ['html','code','js','json','css','php','py','other'];
+const fresh = q.get('fresh') === '1';
+if (fresh) csCache.drop(tok);
+{ const rf = document.getElementById('refresh'); if (rf) rf.href = '?t=' + encodeURIComponent(tok) + '&fresh=1'; }
+let info = null, text = '', mode = 'view';
+
+function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('on'); setTimeout(()=>t.classList.remove('on'),1800); }
+function esc(s){ return String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function progress(on){ document.getElementById('fill').style.width = on+'%'; document.getElementById('pct').textContent = on+'%'; }
+
+async function fetchText(url){
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('تعذر تحميل الملف');
+  const total = Number(res.headers.get('Content-Length') || 0);
+  if (!res.body || !total) return await res.text();
+  const reader = res.body.getReader();
+  const chunks = []; let got = 0;
+  for(;;){
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value); got += value.length;
+    progress(Math.min(99, Math.round(got/total*100)));
+  }
+  progress(100);
+  const all = new Uint8Array(got); let at = 0;
+  for (const c of chunks){ all.set(c, at); at += c.length; }
+  return new TextDecoder('utf-8').decode(all);
+}
+
+function paintInfo(){
+  document.getElementById('title').textContent = info.title || 'ملف';
+  document.title = info.title || 'عرض الملف';
+  document.getElementById('dl').href = info.directDownload || info.download || '#';
+  progress(100);
+}
+
+async function boot(){
+  if (!tok) { body.innerHTML = '<p class="note">الرابط ناقص التوكن.</p>'; return; }
+  // اتفتحت قبل كده على الجهاز ده: بتترسم من الكاش على طول، من غير طلب
+  // للسيرفر ومن غير ما تتحسب استعلام.
+  const hit = csCache.read(tok);
+  if (hit) { info = hit.info; paintInfo(); route(); return; }
+  try {
+    const r = await fetch(`${API}/v1/media/${encodeURIComponent(tok)}`);
+    info = await r.json();
+    if (!info.ok) throw new Error(info?.error?.message || 'الرابط مش شغال.');
+    csCache.write(tok, { info: info });
+    paintInfo();
+    route();
+  } catch (e) { body.innerHTML = `<p class="note">${esc(e.message)}</p>`; }
+}
+
+function tabs(list){
+  tabsBox.hidden = !list.length;
+  tabsBox.innerHTML = list.map(([k,l])=>`<button data-tab="${k}" class="${k===mode?'on':''}">${l}</button>`).join('');
+  tabsBox.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ mode=b.dataset.tab; render(); });
+}
+
+function route(){
+  const c = (info.category || 'other').toLowerCase();
+  if (c === 'video') { location.replace(`/watch?t=${encodeURIComponent(tok)}`); return; }
+  if (c === 'image') { tabs([]); showImage(); return; }
+  if (c === 'pdf') { tabs([]); showPdf(); return; }
+  if (c === 'html') { mode='preview'; tabs([['preview','معاينة'],['code','الكود']]); loadText(); return; }
+  if (c === 'text' || c === 'archive') { mode='view'; tabs([['view','عرض'],['edit','تعديل']]); loadText(); return; }
+  tabs([['code','الكود'],['preview','المعاينة']]); mode='code'; loadText();
+}
+
+function showImage(){
+  body.innerHTML = `<div class="imgwrap"><img src="${API}/r/${encodeURIComponent(tok)}" alt=""></div>`;
+}
+function showPdf(){
+  body.innerHTML = `<iframe class="pdf" src="${API}/r/${encodeURIComponent(tok)}#view=FitH" title="PDF"></iframe>`;
+}
+
+async function loadText(){
+  const hit = csCache.read(tok);
+  if (hit && hit.hasText) { text = hit.text || ''; render(); return; }
+  body.innerHTML = '<div class="prog"><div class="track"><i id="fill"></i></div><span id="pct">0%</span></div>';
+  try {
+    text = await fetchText(`${API}/r/${encodeURIComponent(tok)}`);
+    csCache.write(tok, { text: text, hasText: true });
+    render();
+  } catch (e) { body.innerHTML = `<p class="note">${esc(e.message)}</p>`; }
+}
+
+function render(){
+  tabsBox.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on', b.dataset.tab===mode));
+  if (mode === 'view') return renderDoc();
+  if (mode === 'edit') return renderEdit();
+  if (mode === 'code') return renderCode();
+  return renderPreview();
+}
+
+function renderDoc(){
+  const blocks = text.split(/\n{2,}/).map(p=>`<p>${esc(p)}</p>`).join('');
+  body.innerHTML = `<article class="sheet"><h1>${esc(info.title||'')}</h1>${blocks || '<p class="note">ملف فاضي.</p>'}</article>`;
+}
+
+function renderEdit(){
+  body.innerHTML = `<div class="tools"><button class="p" id="save">حفظ التعديل</button><span class="note">الحفظ بيرجع الملف على درايف.</span></div>
+    <textarea class="editor" id="ed"></textarea>`;
+  const ed = document.getElementById('ed');
+  ed.value = text;
+  document.getElementById('save').onclick = async () => {
+    const btn = document.getElementById('save');
+    btn.disabled = true; btn.textContent = 'بيحفظ…';
+    try {
+      const r = await fetch(`${API}/r/${encodeURIComponent(tok)}`, { method:'POST', headers:{'Content-Type':'text/plain; charset=utf-8'}, body: ed.value });
+      const d = await r.json();
+      if (!d.ok) throw new Error(d?.error?.message || 'الحفظ فشل');
+      text = ed.value;
+      csCache.write(tok, { text: text, hasText: true });
+      toast('اتحفظ');
+    } catch (e) { toast(e.message); }
+    btn.disabled = false; btn.textContent = 'حفظ التعديل';
+  };
+}
+
+function renderCode(){
+  body.innerHTML = `<div class="tools">
+      <input id="find" placeholder="بحث في الكود…">
+      <button id="copy">نسخ</button>
+      <button id="edit">تعديل</button>
+    </div><pre class="code" id="code"></pre>`;
+  const code = document.getElementById('code');
+  const paint = (needle) => {
+    if (!needle) { code.innerHTML = esc(text); return; }
+    const re = new RegExp(needle.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'), 'gi');
+    code.innerHTML = esc(text).replace(re, m=>`<mark>${m}</mark>`);
+    const first = code.querySelector('mark');
+    if (first) first.scrollIntoView({ block:'center' });
+  };
+  paint('');
+  document.getElementById('find').oninput = (e)=>paint(e.target.value.trim());
+  document.getElementById('copy').onclick = async ()=>{ await navigator.clipboard.writeText(text); toast('اتنسخ'); };
+  document.getElementById('edit').onclick = ()=>{ mode='edit'; render(); };
+}
+
+function renderPreview(){
+  const c = (info.category||'').toLowerCase();
+  const mime = (info.mime||'').toLowerCase();
+  if (c === 'html' || mime.includes('html')) {
+    body.innerHTML = `<iframe class="prev" sandbox="allow-scripts allow-popups allow-forms" srcdoc="${esc(text)}"></iframe>`;
+    return;
+  }
+  if (c === 'json' || mime.includes('json') || /^\s*[\[{]/.test(text)) {
+    try {
+      const data = JSON.parse(text);
+      const rows = Array.isArray(data) ? data : [data];
+      const keys = [...new Set(rows.flatMap(o=>o && typeof o==='object' ? Object.keys(o) : ['value']))].slice(0,12);
+      body.innerHTML = `<table class="j"><thead><tr>${keys.map(k=>`<th>${esc(k)}</th>`).join('')}</tr></thead>
+        <tbody>${rows.slice(0,200).map(r=>`<tr>${keys.map(k=>`<td>${esc(typeof r==='object' && r ? (r[k] ?? '') : r)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+      return;
+    } catch {}
+  }
+  body.innerHTML = `<p class="note">المعاينة مش متاحة للنوع ده، الكود موجود في تبويب الكود.</p>`;
+}
+
+boot();
+</script>
+</body>
+</html>

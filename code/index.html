@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>عرض نصي</title>
+<style>
+  :root { --ink:#0f172a; --dim:#6b7684; --line:#e9edf2; --accent:#167a71; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; background:#fff; color:var(--ink); }
+  body { font-family:"Segoe UI",system-ui,-apple-system,sans-serif; }
+  .bar { position:fixed; inset-inline:0; top:0; height:3px; background:#eef2f6; z-index:9; }
+  .bar i { display:block; height:100%; width:0; background:var(--accent); transition:width .18s ease; }
+  .meta { padding:13px 18px; font-size:12.5px; color:var(--dim); border-bottom:1px solid var(--line); }
+  .meta b { color:var(--ink); font-weight:700; }
+  pre { margin:0; padding:16px 18px 60px; font:13px/1.75 ui-monospace,SFMono-Regular,Menlo,monospace;
+        white-space:pre; overflow:auto; direction:ltr; text-align:left; tab-size:2; }
+  .err { padding:24px 18px; font-size:14px; color:#b91c1c; }
+  #lib { padding:0; }
+</style>
+</head>
+<body>
+<div class="bar" id="bar"><i id="fill"></i></div>
+<div class="meta" id="meta">بيحمّل…</div>
+<div id="lib"></div>
+<pre id="text" hidden></pre>
+<script src="/config.js"></script>
+<script src="/cache.js"></script>
+<script src="/code.js"></script>
+<script>
+(function () {
+  var API = (window.CORE_STREAM && window.CORE_STREAM.API) || '';
+  var params = new URLSearchParams(location.search);
+  var token = params.get('t') || '';
+  var fresh = params.get('fresh') === '1';
+  var embed = params.get('embed') === '1';
+  var useLib = params.get('lib') === '1';
+  var fill = document.getElementById('fill');
+  var meta = document.getElementById('meta');
+  var pre = document.getElementById('text');
+  var lib = document.getElementById('lib');
+
+  if (embed) meta.style.display = 'none';
+
+  function sizeText(n) {
+    n = Number(n || 0);
+    if (!n) return '';
+    var units = ['بايت', 'ك.ب', 'م.ب', 'ج.ب'], i = 0, v = n;
+    while (v >= 1024 && i < units.length - 1) { v /= 1024; i++; }
+    return (i === 0 ? v : v.toFixed(1)) + ' ' + units[i];
+  }
+  function progress(p) { fill.style.width = Math.max(0, Math.min(100, p)) + '%'; }
+
+  function paint(info, text) {
+    document.title = info.title || 'عرض نصي';
+    meta.innerHTML = '<b>' + String(info.title || '').replace(/[<>&]/g, '') + '</b>' +
+      (info.size ? ' · ' + sizeText(info.size) : '') +
+      (info.category ? ' · ' + (window.CoreCode ? CoreCode.langInfo(CoreCode.detect(info.title)).name : '') : '');
+    progress(100);
+    if (useLib && window.CoreCode) {
+      pre.hidden = true;
+      CoreCode.viewer(lib, { code: text, lang: CoreCode.detect(info.title), title: info.title, head: false });
+      var box = lib.querySelector('.cc');
+      if (box) { box.style.border = '0'; box.style.borderRadius = '0'; box.style.boxShadow = 'none'; }
+      var pre2 = lib.querySelector('.cc-hl');
+      if (pre2) { pre2.style.paddingBottom = '60px'; pre2.style.maxHeight = 'none'; }
+    } else {
+      pre.textContent = text;
+      pre.hidden = false;
+    }
+  }
+
+  function fail(message) {
+    progress(100);
+    meta.textContent = '';
+    var box = document.createElement('div');
+    box.className = 'err';
+    box.textContent = message;
+    document.body.appendChild(box);
+  }
+
+  var cached = window.csCache ? csCache.read(token) : null;
+  if (cached && cached.info && cached.text != null && !fresh) {
+    paint(cached.info, cached.text);
+    return;
+  }
+
+  fetch(API + '/v1/media/' + encodeURIComponent(token))
+    .then(function (r) { return r.json(); })
+    .then(function (info) {
+      if (!info || info.error) throw new Error('الرابط مش موجود');
+      if (window.csCache) csCache.write(token, { info: info });
+      var url = API + '/r/' + encodeURIComponent(token) + '?once=1';
+      return fetch(url).then(function (res) {
+        if (!res.ok) throw new Error('الملف مش متاح');
+        var total = Number(res.headers.get('content-length') || info.size || 0);
+        if (!res.body || !res.body.getReader) {
+          progress(70);
+          return res.text().then(function (t) { return { info: info, text: t }; });
+        }
+        var reader = res.body.getReader();
+        var chunks = [], got = 0;
+        function pump() {
+          return reader.read().then(function (step) {
+            if (step.done) return { info: info, text: new TextDecoder().decode(concat(chunks)) };
+            chunks.push(step.value);
+            got += step.value.length;
+            progress(total ? (got / total) * 100 : Math.min(92, got / 900));
+            return pump();
+          });
+        }
+        return pump();
+      });
+    })
+    .then(function (out) {
+      if (window.csCache) csCache.write(token, { text: out.text });
+      paint(out.info, out.text);
+    })
+    .catch(function (e) { fail(e.message || 'حصلت مشكلة'); });
+
+  function concat(list) {
+    var size = 0, i;
+    for (i = 0; i < list.length; i++) size += list[i].length;
+    var out = new Uint8Array(size), at = 0;
+    for (i = 0; i < list.length; i++) { out.set(list[i], at); at += list[i].length; }
+    return out;
+  }
+})();
+</script>
+</body>
+</html>

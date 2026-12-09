@@ -1,0 +1,6 @@
+# صفحات PDF ومكتبتها لازم تتحدّث على طول، عشان أي إصلاح يوصل للمتصفح فورًا
+/pdf/*
+  Cache-Control: no-cache
+
+/corepdf.js
+  Cache-Control: no-cache

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>إكمال تسجيل الدخول…</title>
+  <style>
+    body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#0b0b0f;color:#e8e8ef;
+         font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+    p{font-size:15px;opacity:.85}
+  </style>
+</head>
+<body>
+  <p id="note">جارٍ إكمال تسجيل الدخول…</p>
+  <script>
+    // Core Account sends the code here (the redirect URI registered for our client).
+    // The exchange happens on the Worker so the client secret never reaches the page.
+    (function () {
+      var API = (window.CORE_STREAM && window.CORE_STREAM.API) ||
+                'https://dev-core-api.devcore228.workers.dev';
+      var q = location.search || '';
+      var params = new URLSearchParams(q);
+      if (params.get('error')) {
+        document.getElementById('note').textContent = 'تم إلغاء تسجيل الدخول، جارٍ الرجوع…';
+        setTimeout(function () { location.replace('/#auth=' + encodeURIComponent(params.get('error'))); }, 800);
+        return;
+      }
+      if (!params.get('code')) {
+        document.getElementById('note').textContent = 'لم يصل رمز الدخول، جارٍ الرجوع…';
+        setTimeout(function () { location.replace('/'); }, 800);
+        return;
+      }
+      location.replace(API.replace(/\/+$/, '') + '/v1/auth/callback' + q);
+    })();
+  </script>
+</body>
+</html>

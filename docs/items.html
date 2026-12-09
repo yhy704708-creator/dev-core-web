@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قراءة الملفات والروابط — توثيق Core Stream</title>
+<meta name="description" content="القائمة، بيانات الملف، والمساحة.">
+<link rel="stylesheet" href="/docs/docs.css">
+<link rel="icon" href="/logo.png">
+<link rel="stylesheet" href="/footer.css">
+</head>
+<body>
+<div class="dx-top"><div class="dx-top-in">
+  <a href="/" style="color:var(--ink);font-weight:700;text-decoration:none">Core Stream</a>
+  <b style="color:var(--muted);font-weight:400">/ توثيق</b>
+  <span class="sp"></span>
+  <a href="/docs">الرئيسية</a>
+  <a href="/app">التطبيق</a>
+  <button id="th" style="background:none;border:1px solid var(--line);border-radius:9px;padding:5px 10px;color:var(--muted);cursor:pointer;font:inherit;font-size:13px">فاتح / داكن</button>
+</div></div>
+<div class="dx">
+  <nav class="dx-nav"><b>البداية</b><a href="/docs/index">نظرة عامة</a><a href="/docs/quickstart">البدء السريع</a><b>المفاتيح</b><a href="/docs/keys">المشاريع والمفاتيح</a><a href="/docs/server">السيرفر والدمج</a>
+<a href="/docs/browser">الاستخدام من المتصفح</a><b>الرفع</b><a href="/docs/upload">رفع ملف</a><a href="/docs/images">روابط الصور</a><a href="/docs/archive">مكتبة الحزم</a>
+        <a href="/docs/audio">مكتبة الصوت</a><a href="/docs/code">مكتبة البرمجة</a><a href="/docs/office">مكتبة الجداول والعروض</a><a href="/docs/documents">المستندات والكتب</a><a href="/docs/pdf">PDF والاستوديو</a>
+        <a href="/docs/cache">الكاش والاستعلامات</a><a href="/docs/queries">حساب الاستعلامات</a><a href="/docs/queries">حساب الاستعلامات</a><a href="/docs/items" class="on">قراءة الملفات والروابط</a><b>العرض</b><a href="/docs/player">رابط المشغل</a><a href="/docs/library">رابط المكتبة</a><a href="/docs/embed">كود التضمين</a><b>المرجع</b><a href="/docs/errors">الأخطاء والحدود</a><a href="/docs/faq">أسئلة شائعة</a></nav>
+  <main>
+    <div class="crumb">توثيق</div>
+    <h1>قراءة الملفات والروابط</h1>
+    <p class="lead">القائمة، بيانات الملف، والمساحة.</p>
+    
+<h2>قائمة الملفات</h2>
+<pre><code>curl &quot;https://dev-core-api.devcore228.workers.dev/v1/items&quot; -H &quot;Authorization: Bearer &lt;session&gt;&quot;</code></pre>
+<h2>بيانات ملف واحد</h2>
+<pre><code>curl &quot;https://dev-core-api.devcore228.workers.dev/v1/media/TOKEN&quot;</code></pre>
+<h2>المساحة والاستخدام</h2>
+<pre><code>curl &quot;https://dev-core-api.devcore228.workers.dev/v1/storage&quot; -H &quot;Authorization: Bearer &lt;session&gt;&quot;
+curl &quot;https://dev-core-api.devcore228.workers.dev/v1/usage&quot;   -H &quot;Authorization: Bearer &lt;session&gt;&quot;</code></pre>
+<table>
+<tr><th>الرابط</th><th>بيفتح إيه</th></tr>
+<tr><td><code>/view?t=TOKEN</code></td><td>صفحة عرض الملف (صورة، PDF، نص، HTML)</td></tr>
+<tr><td><code>/watch?t=TOKEN</code></td><td>صفحة المشغل للفيديو</td></tr>
+<tr><td><code>/v1/media/TOKEN</code></td><td>بيانات العرض والروابط كـ JSON</td></tr>
+</table>
+
+<h2>كل نوع بيتفتح فين</h2>
+<p>نفس القاعدة في المكتب وسطح المكتب وصفحة المشروع: الملف بيتفتح في الصفحة المخصصة لنوعه، مش كله في صفحة واحدة.</p>
+<table>
+<thead><tr><th>النوع</th><th>الصفحة</th><th>الزر بيقول</th></tr></thead>
+<tbody>
+<tr><td>برمجة (code)</td><td><code>/code/?t=TOKEN</code></td><td>فتح الكود</td></tr>
+<tr><td>صوت (audio)</td><td><code>/open/?t=TOKEN</code></td><td>تشغيل الصوت</td></tr>
+<tr><td>حزمة مضغوطة (archive)</td><td><code>/open/?t=TOKEN</code></td><td>فتح الحزمة</td></tr>
+<tr><td>فيديو (video)</td><td><code>/watch?t=TOKEN</code></td><td>تشغيل</td></tr>
+<tr><td>صورة (image)</td><td><code>/view?t=TOKEN</code> (صورة بس، بدون تبويبات)</td><td>فتح الصورة</td></tr>
+<tr><td>PDF</td><td><code>/view?t=TOKEN</code></td><td>فتح الملف</td></tr>
+<tr><td>نص / HTML</td><td><code>/view?t=TOKEN</code></td><td>فتح</td></tr>
+<tr><td>تصميم هندسي (design)</td><td><code>/open/?t=TOKEN</code> — عارض DXF + زر تحميل فوق</td><td>عرض التصميم</td></tr>
+<tr><td>خط (font)</td><td><code>/open/?t=TOKEN</code> — عيّنة الخط + زر تحميل</td><td>عرض الخط</td></tr>
+<tr><td>عرض تقديمي (presentation)</td><td><code>/open/?t=TOKEN</code> — الشرائح + زر تحميل</td><td>عرض الشرائح</td></tr>
+<tr><td>PDF</td><td><code>/pdf/?t=TOKEN</code> عرض · <code>/pdf/edit/?t=TOKEN</code> تعديل · <code>/pdf/studio/?t=TOKEN</code> استوديو</td><td>فتح PDF</td></tr>
+<tr><td>مستند (doc)</td><td><code>/doc/?t=TOKEN</code> — قراءة بيضا + <code>/docedit/?t=TOKEN</code> للتعديل</td><td>قراءة المستند</td></tr>
+<tr><td>جدول (sheet)</td><td><code>/open/?t=TOKEN</code> — جدول تفاعلي + زر تحميل</td><td>عرض الجدول</td></tr>
+</tbody>
+    <footer class="csf"><div class="csf-in">
+  <div class="csf-top">
+    <div>
+      <div class="csf-brand"><img src="/logo.png" alt=""><span><b>Core Stream</b><small>مشاركة المحتوى، ببساطة.</small></span></div>
+      <p style="font-size:13px;color:var(--muted);margin:0">مساحة واحدة للرفع والتنظيم والمشاركة، مدعومة بـ Google Drive وYouTube.</p>
+    </div>
+    <div class="csf-cols">
+      <div class="csf-col"><b>التطبيق</b>
+        <a href="/">الرئيسية</a>
+        <a href="/app">افتح التطبيق</a>
+        <a href="/app">سطح المكتب</a>
+        <a href="/app">المشاريع</a>
+        <a href="/app">كل المفاتيح</a>
+      </div>
+      <div class="csf-col"><b>التعلّم</b>
+        <a href="/docs/">التوثيق</a>
+        <a href="/docs/quickstart">البدء السريع</a>
+        <a href="/docs/upload">رفع الملفات</a>
+        <a href="/docs/keys">المفاتيح والصلاحيات</a>
+        <a href="/docs/browser">الاستخدام من المتصفح</a>
+        <a href="/docs/server">السيرفر والدمج</a>
+        <a href="/docs/library">المكتبة</a>
+        <a href="/docs/player">المشغل</a>
+        <a href="/docs/embed">التضمين</a>
+      </div>
+      <div class="csf-col"><b>المرجع</b>
+        <a href="/files">الملفات المدعومة</a>
+        <a href="/docs/images">روابط الصور</a>
+        <a href="/docs/archive">مكتبة الحزم</a>
+        <a href="/errors">الأخطاء</a>
+        <a href="/docs/errors">أخطاء الـ API</a>
+        <a href="/docs/faq">الأسئلة الشائعة</a>
+        <a href="/about">عن Core Stream</a>
+        <a href="/youtube-channel">إنشاء قناة يوتيوب</a>
+      </div>
+      <div class="csf-col"><b>المنصة</b>
+        <a href="/pricing">التسعير</a>
+        <a href="/help">المساعدة</a>
+        <a href="/privacy">سياسة الخصوصية</a>
+        <a href="/terms">شروط الاستخدام</a>
+        <a href="https://wa.me/201114711585" target="_blank" rel="noopener">تواصل على واتساب</a>
+      </div>
+    </div>
+  </div>
+  <div class="csf-bottom">
+    <span>© Core Stream · جزء من منظومة <a href="https://core.kz.ci" target="_blank" rel="noopener">Core</a></span>
+    <span><a href="/pricing">التسعير</a> · <a href="/files">الملفات المدعومة</a> · <a href="/errors">الأخطاء</a> · <a href="/help">المساعدة</a></span>
+  </div>
+</div></footer>
+  </main>
+</div>
+<script>
+  var t = localStorage.getItem('cs.theme') || 'light';
+  document.documentElement.dataset.theme = t;
+  document.getElementById('th').onclick = function () {
+    var n = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = n;
+    localStorage.setItem('cs.theme', n);
+  };
+  document.querySelectorAll('pre').forEach(function (pre) {
+    var b = document.createElement('button');
+    b.className = 'copy';
+    b.textContent = 'نسخ';
+    b.onclick = function () {
+      navigator.clipboard.writeText(pre.querySelector('code').innerText);
+      b.textContent = 'تم';
+      setTimeout(function () { b.textContent = 'نسخ'; }, 1200);
+    };
+    pre.appendChild(b);
+  });
+</script>
+</body></html>

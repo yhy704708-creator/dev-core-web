@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تعديل مستند</title>
+<meta name="robots" content="noindex">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:#fff}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;color:#1b1e23;
+    -webkit-font-smoothing:antialiased;min-height:100dvh;padding:30px 22px 90px}
+  #view{max-width:820px;margin:0 auto}
+  .load{max-width:420px;margin:70px auto;text-align:center;font-size:13px;color:#6b7280}
+  .err{max-width:420px;margin:80px auto;text-align:center;font-size:14px;color:#6b7280;line-height:1.9}
+  @media (max-width:600px){body{padding:18px 14px 60px}}
+</style>
+</head>
+<body>
+<div id="view"><div class="load">بنفتح المستند…</div></div>
+<script src="/archive.js"></script>
+<script src="/coredocs.js"></script>
+<script>
+(function () {
+  var API = 'https://dev-core-api.devcore228.workers.dev';
+  var params = new URLSearchParams(location.search);
+  var token = params.get('t') || params.get('token');
+  var view = document.getElementById('view');
+
+  function fail(text) { view.innerHTML = '<div class="err">' + text + '</div>'; }
+  if (!token) { fail('الرابط ناقص.'); return; }
+
+  fetch(API + '/v1/media/' + encodeURIComponent(token))
+    .then(function (r) { return r.json(); })
+    .then(function (res) {
+      if (!res || !res.download) throw new Error('الملف مش موجود');
+      var info = res;
+      var url = info.download + (info.download.indexOf('?') >= 0 ? '&' : '?') + 'once=1';
+      return fetch(url).then(function (r) {
+        if (!r.ok) throw new Error('تعذّر تحميل الملف');
+        return r.arrayBuffer();
+      }).then(function (buf) {
+        CoreDocs.mount(view, {
+          bytes: new Uint8Array(buf),
+          name: info.name || info.title,
+          mime: info.mime,
+          editable: true,
+          toolbar: true,
+          downloadUrl: info.download
+        });
+      });
+    })
+    .catch(function (e) { fail('مقدرناش نفتح المستند. ' + (e && e.message ? e.message : '')); });
+})();
+</script>
+</body>
+</html>
