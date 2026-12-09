@@ -4,6 +4,7 @@
   var SESSION = '__core_session';
   var USER = '__core_user';
   var app = document.getElementById('acApp');
+  if (!app) { app = document.createElement('div'); app.id = 'acApp'; app.className = 'ac-app'; document.body.appendChild(app); }
 
   var state = {
     projects: [],
@@ -44,7 +45,7 @@
       sessionStorage.setItem('__core_session', t);
       localStorage.setItem('__core_session', t);
     } catch (e) {}
-    history.replaceState({}, '', location.pathname + (location.hash.split('?')[0].indexOf('/') === 1 ? '#/' : '#/'));
+    history.replaceState({}, '', location.pathname + '#/auth/home');
   })();
 
   function token() { try { return sessionStorage.getItem(SESSION) || ''; } catch (e) { return ''; } }
@@ -64,8 +65,13 @@
       });
     });
   }
-  function go(hash) { location.hash = hash; }
-  function route() { return (location.hash || '#/home').replace(/^#/, ''); }
+  function go(hash) { location.hash = '#/auth' + hash; }
+  function route() {
+    var h = (location.hash || '').replace(/^#/, '');
+    if (h.indexOf('/auth') === 0) h = h.slice(5) || '/home';
+    if (!h || h.charAt(0) !== '/') h = '/home';
+    return h;
+  }
   function initials(name) { return (name || 'P').trim().slice(0, 1).toUpperCase(); }
   function when(ts) {
     try { return new Date(ts).toLocaleDateString('ar', { day: 'numeric', month: 'short', year: 'numeric' }); }

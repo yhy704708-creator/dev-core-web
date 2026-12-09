@@ -319,3 +319,23 @@ html.light .ac-code { background: #0b0d12; }
   .ac-detail-nav .ac-nav-item { width: auto; white-space: nowrap; }
   .ac-row { grid-template-columns: 1fr; }
 }
+
+/* --- the console as a screen inside DevCore ------------------------------- */
+.dc-auth-screen{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;
+  background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch}
+.dc-auth-screen.open{display:flex}
+body.dc-auth-open{overflow:hidden}
+.dc-auth-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:14px clamp(14px,3vw,28px);border-bottom:1px solid var(--line);
+  position:sticky;top:0;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);z-index:2}
+.dc-auth-brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--ink)}
+.dc-auth-mark{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;
+  background:linear-gradient(135deg,#4285f4,#ac4bff);color:#fff;font-size:12px;font-weight:800}
+.dc-auth-word{font-size:15px}
+.dc-auth-close{border:1px solid var(--line);background:transparent;color:var(--muted);
+  font:inherit;font-size:13px;padding:8px 14px;border-radius:10px;cursor:pointer}
+.dc-auth-close:hover{color:var(--ink)}
+.dc-auth-body{flex:1;min-height:0}
+.dc-auth-body .ac-app{min-height:0;height:100%}
+.dc-auth-body .ac-main{padding-top:clamp(14px,2vw,22px)}
