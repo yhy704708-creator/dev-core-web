@@ -36,6 +36,17 @@
   ];
 
   /* ---------------- helpers ---------------- */
+  (function takeSession() {
+    var h = new URLSearchParams(location.hash.replace(/^#/, ''));
+    var t = h.get('session');
+    if (!t) return;
+    try {
+      sessionStorage.setItem('__core_session', t);
+      localStorage.setItem('__core_session', t);
+    } catch (e) {}
+    history.replaceState({}, '', location.pathname + (location.hash.split('?')[0].indexOf('/') === 1 ? '#/' : '#/'));
+  })();
+
   function token() { try { return sessionStorage.getItem(SESSION) || ''; } catch (e) { return ''; } }
   function user() { try { return JSON.parse(sessionStorage.getItem(USER) || 'null'); } catch (e) { return null; } }
   function esc(v) {
@@ -342,29 +353,67 @@
         '</div>' +
         '<div class="ac-actions"><button class="ac-btn primary" data-save-branding>حفظ</button></div></div>';
     } else if (tab === 'audience') {
+      var testers = p.test_users || [];
+      var ready = Boolean(p.homepage && p.privacy_url && p.terms_url && p.support_email && p.logo_url);
       body = '<div class="ac-panel"><h2>الجمهور</h2>' +
-        '<p class="lead">حاليًا التطبيق في وضع ' + (p.status === 'production' ? 'الإنتاج' : 'التجريبي') + '.</p>' +
-        '<div class="ac-hint warn" style="margin-bottom:16px">' + (p.status === 'production'
-          ? 'التطبيق متاح لأي مستخدم عنده حساب Core.'
-          : 'التطبيق تجريبي: مسموح لحد 200 مستخدم تجريبي. كمّل العلامة التجارية واطلب التوثيق على واتساب للانتقال للإنتاج.') + '</div>' +
+        '<p class="lead">مين يقدر يسجل دخول بتطبيقك دلوقتي.</p>' +
+        '<div class="ac-hint ' + (p.status === 'production' ? 'ok' : 'warn') + '">' +
+        (p.status === 'production'
+          ? 'التطبيق في وضع الإنتاج: أي مستخدم عنده حساب Core يقدر يدخل.'
+          : 'التطبيق في وضع تجريبي: بس المستخدمين اللي في القائمة تحت. الحد الأقصى 200 مستخدم.') + '</div>' +
+        '<h3 style="margin:22px 0 10px">مستخدمون تجريبيون <span class="ac-badge">' + testers.length + ' / 200</span></h3>' +
+        '<div class="ac-row" style="align-items:end">' +
+        '<div class="ac-field" style="margin:0"><label>بريد المستخدم</label>' +
+        '<input class="ac-input" id="aTester" placeholder="name@example.com" dir="ltr"></div>' +
+        '<button class="ac-btn" data-add-tester>إضافة</button></div>' +
+        (testers.length ? '<div class="ac-grid" style="gap:8px;margin-top:14px">' + testers.map(function (t) {
+          return '<div class="ac-list-item"><span>' + esc(t) + '</span>' +
+            '<button data-del-tester="' + esc(t) + '">✕</button></div>';
+        }).join('') + '</div>' : '<div class="ac-empty" style="padding:24px 0"><p>مفيش مستخدمين تجريبيين لسه.</p></div>') +
+        '</div>' +
+        '<div class="ac-panel"><h2>الانتقال إلى الإنتاج</h2>' +
+        '<p class="lead">الإنتاج بيحتاج العلامة التجارية كاملة، وبعدها بنراجع التطبيق.</p>' +
+        '<div class="ac-hint ' + (ready ? 'ok' : 'warn') + '">' + (ready
+          ? 'العلامة التجارية كاملة. اطلب التوثيق على واتساب وهنراجع التطبيق ونفعّله.'
+          : 'العلامة التجارية ناقصة: لازم الشعار والبريد والصفحة الرئيسية وسياسة الخصوصية والشروط.') + '</div>' +
+        '<div class="ac-actions">' +
         (p.status === 'production'
           ? '<button class="ac-btn" data-status="testing">إرجاع للتجريبي</button>'
-          : '<button class="ac-btn primary" data-status="production">تحويل إلى إنتاج</button>') +
-        '</div>';
+          : '<button class="ac-btn primary" data-status="production" ' + (ready ? '' : 'disabled') + '>تحويل إلى إنتاج</button>') +
+        '<a class="ac-btn ghost" href="https://wa.me/201114711585" target="_blank" rel="noopener">طلب التوثيق على واتساب</a>' +
+        '</div></div>';
     } else if (tab === 'data') {
+      var groups = [
+        ['غير حساسة', 'بتدخل بدون مراجعة', LIBRARY.filter(function (l) { return !l.sensitive; })],
+        ['حساسة', 'محتاجة مراجعة قبل الإنتاج', LIBRARY.filter(function (l) { return l.sensitive; })]
+      ];
       body = '<div class="ac-panel"><h2>الوصول إلى البيانات</h2>' +
-        '<p class="lead">الصلاحيات اللي مشروعك بيطلبها من Core.</p>' +
-        '<div class="ac-grid" style="gap:10px">' + LIBRARY.map(function (l) {
-          var on = p.scopes.indexOf(l.id) >= 0;
-          return '<div class="ac-choice ' + (on ? 'sel' : '') + '" ' + (l.locked ? '' : 'data-pscope="' + l.id + '"') + '>' +
-            '<span class="ico">' + (on ? '✓' : '') + '</span><span style="flex:1">' + esc(l.name) + '</span>' +
-            (l.locked ? '<span class="ac-badge ok">دائمًا</span>' : '') + '</div>';
-        }).join('') + '</div>' +
-        '<div class="ac-actions"><button class="ac-btn primary" data-save-scopes>حفظ</button></div></div>';
+        '<p class="lead">الصلاحيات اللي مشروعك بيطلبها من Core، ومين بيراجعها.</p>' +
+        groups.map(function (g) {
+          return '<h3 style="margin:18px 0 10px">' + g[0] + ' <span class="ac-badge">' + g[1] + '</span></h3>' +
+            '<div class="ac-grid" style="gap:10px">' + g[2].map(function (l) {
+              var on = p.scopes.indexOf(l.id) >= 0;
+              return '<div class="ac-choice ' + (on ? 'sel' : '') + '" ' + (l.locked ? '' : 'data-pscope="' + l.id + '"') + '>' +
+                '<span class="ico">' + (on ? '✓' : '') + '</span><span style="flex:1">' + esc(l.name) +
+                '<span class="sub">' + esc(l.desc || '') + '</span></span>' +
+                (l.locked ? '<span class="ac-badge ok">دائمًا</span>' : '') + '</div>';
+            }).join('') + '</div>';
+        }).join('') +
+        '<div class="ac-actions"><button class="ac-btn primary" data-save-scopes>حفظ الصلاحيات</button></div></div>' +
+        '<div class="ac-panel"><h2>مركز التحقق</h2>' +
+        '<p class="lead">الصلاحيات الحساسة بتتراجع هنا قبل ما تشتغل في الإنتاج.</p>' +
+        '<div class="ac-hint">' + (p.scopes.some(function (x) { var l = LIBRARY.filter(function (y) { return y.id === x; })[0]; return l && l.sensitive; })
+          ? 'عندك صلاحيات حساسة مختارة: محتاجة مراجعة قبل الإنتاج.'
+          : 'مفيش صلاحيات حساسة مختارة.') + '</div></div>';
     } else if (tab === 'settings') {
       body = '<div class="ac-panel"><h2>الإعدادات</h2><p class="lead">إدارة جلسات المشروع وحذفه.</p>' +
         field('اسم المشروع', '<input class="ac-input" id="sName" value="' + esc(p.name) + '">') +
-        '<div class="ac-hint warn" style="margin-bottom:16px">حذف المشروع بيوقف كل تسجيلات الدخول اللي بتستخدمه فورًا.</div>' +
+        '<h3 style="margin:18px 0 10px">إعدادات الجلسة</h3>' +
+        field('مدة صلاحية التوكن', '<select class="ac-input" id="sTtl">' +
+          ['ساعة', 'يوم', 'أسبوع', 'شهر'].map(function (x, i) {
+            return '<option value="' + [3600, 86400, 604800, 2592000][i] + '">' + x + '</option>';
+          }).join('') + '</select>') +
+        '<div class="ac-hint warn" style="margin:16px 0">حذف المشروع بيوقف كل تسجيلات الدخول اللي بتستخدمه فورًا.</div>' +
         '<div class="ac-actions"><button class="ac-btn primary" data-save-settings>حفظ</button>' +
         '<div class="spacer"></div><button class="ac-btn" data-delete>حذف المشروع</button></div></div>';
     }
@@ -375,12 +424,33 @@
   }
 
   /* ---------------- render ---------------- */
+  /* No session yet: ask Core quietly first (prompt=none). If a Core session
+     already exists on this device we never show a sign-in screen at all. */
+  function silentAttempt() {
+    var h = new URLSearchParams(location.hash.replace(/^#/, ''));
+    if (h.get('auth') === 'login_required') return false;
+    try {
+      if (sessionStorage.getItem('__core_silent') === '1') return false;
+      sessionStorage.setItem('__core_silent', '1');
+    } catch (e) {}
+    location.replace(API + '/auth/start?next=/auth/&prompt=none');
+    return true;
+  }
+
   function render() {
     if (!token()) {
+      var asked = new URLSearchParams(location.hash.replace(/^#/, '')).get('auth') === 'login_required';
+      if (!asked && silentAttempt()) {
+        app.innerHTML = '<div style="min-height:100vh;display:grid;place-items:center;color:#8b94a7;font:14px system-ui">بنحضّر مساحتك…</div>';
+        return;
+      }
       app.innerHTML = '<div style="min-height:100vh;display:grid;place-items:center;padding:24px">' +
-        '<div class="ac-panel" style="max-width:420px;text-align:center">' +
-        '<h2>سجّل دخول الأول</h2><p class="lead">مصادقة Core بتفتح بحساب Core بتاعك.</p>' +
-        '<a class="ac-btn primary" href="/">رجوع إلى DevCore وتسجيل الدخول</a></div></div>';
+        '<div class="ac-panel" style="max-width:440px;text-align:center">' +
+        '<h2>مشاريعك في مصادقة Core</h2>' +
+        '<p class="lead">دي صفحة من صفحات DevCore: بتعمل فيها مشاريعك وتظبط الصلاحيات. ' +
+        'محتاجين نعرف حسابك بس عشان نعرض مشاريعك إنت.</p>' +
+        '<a class="ac-btn primary" href="' + API + '/auth/start?next=/auth/">تسجيل الدخول</a>' +
+        '<a class="ac-btn ghost" href="/">رجوع إلى DevCore</a></div></div>';
       return;
     }
 
@@ -483,6 +553,25 @@
     if (t.closest('[data-save-scopes]')) {
       var picked = Array.prototype.map.call(document.querySelectorAll('[data-pscope].sel'), function (n) { return n.getAttribute('data-pscope'); });
       saveProject({ scopes: ['openid'].concat(picked) }); return;
+    }
+    if (t.closest('[data-add-tester]')) {
+      var input = document.getElementById('aTester');
+      var mail = (input && input.value || '').trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) { alert('اكتب بريد صحيح'); return; }
+      var p0 = state.project;
+      var list = (p0.test_users || []).slice();
+      if (list.indexOf(mail) >= 0) { alert('البريد ده موجود بالفعل'); return; }
+      if (list.length >= 200) { alert('الحد الأقصى 200 مستخدم تجريبي'); return; }
+      list.push(mail);
+      saveProject({ test_users: list });
+      return;
+    }
+    var del = t.closest('[data-del-tester]');
+    if (del) {
+      var who = del.getAttribute('data-del-tester');
+      var cur = (state.project.test_users || []).filter(function (x) { return x !== who; });
+      saveProject({ test_users: cur });
+      return;
     }
     var statusEl = t.closest('[data-status]');
     if (statusEl) { saveProject({ status: statusEl.getAttribute('data-status') }); return; }
