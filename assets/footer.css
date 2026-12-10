@@ -1,0 +1,63 @@
+/* Core 0.1.17 — two-level footer, home-only appearance controls, standalone soon page. */
+.core-site-footer{
+  --csf-ink:var(--sr-ink,var(--ink));
+  --csf-muted:var(--sr-muted,var(--mute));
+  --csf-line:var(--sr-line,var(--line));
+  width:min(94vw,1080px);margin:clamp(28px,4vw,58px) auto 0;
+  padding:0 0 max(26px,env(safe-area-inset-bottom));
+  color:var(--csf-muted);font-size:14px;line-height:1.5;position:relative;z-index:1;
+}
+.core-site-footer *{box-sizing:border-box}
+.core-site-footer a{color:inherit;text-decoration:none}
+.csf-upper{padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+.csf-brand{display:flex;align-items:center;margin:0 0 clamp(20px,2.5vw,32px);padding:0 0 18px;border-bottom:1px solid var(--csf-line)}
+.csf-brand a{display:inline-flex;align-items:center;line-height:0}
+.csf-brand img{display:block;width:80px;height:auto;object-fit:contain}
+.csf-columns{display:grid;grid-template-columns:repeat(2,minmax(0,260px));justify-content:start;gap:clamp(30px,6vw,84px)}
+.csf-group{min-width:0}
+.csf-heading{margin:0;font-size:16px;line-height:1.4;font-weight:600;color:var(--csf-ink)}
+.csf-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 10px;border:0;background:none;color:inherit;font:inherit;font-weight:inherit;text-align:start;cursor:pointer}
+.csf-chevron{width:17px;height:17px;flex:none;transition:transform .2s;color:var(--csf-muted)}
+.csf-group[data-open="true"] .csf-chevron{transform:rotate(180deg)}
+.csf-rule{height:1px;background:var(--csf-line);margin:0 0 13px}
+.csf-links{display:flex;flex-direction:column;align-items:stretch;gap:2px}
+.csf-group[data-open="false"] .csf-links{display:none}
+.csf-links a{display:block;padding:5px 0;font-size:14px;line-height:1.55;color:var(--csf-muted);overflow-wrap:anywhere;transition:color .18s}
+.csf-links a:hover{color:var(--csf-ink)}
+.csf-lower{margin-top:16px;padding:17px 4px 0;border-top:1px solid var(--csf-line)}
+.csf-lower-inner{display:flex;align-items:flex-start;justify-content:space-between;gap:12px 26px}
+.csf-lower-links{display:flex;flex:1;flex-wrap:wrap;align-items:center;align-content:flex-start;gap:6px 22px;min-width:0}
+.csf-lower a,.csf-copy{font-size:12px;line-height:1.75;color:var(--csf-muted);white-space:nowrap}
+.csf-lower a{transition:color .18s}
+.csf-lower a:hover{color:var(--csf-ink)}
+.csf-locale{display:inline-flex;align-items:center;gap:7px}
+.csf-locale svg{width:16px;height:16px;flex:none}
+.csf-copy{flex:none;margin-inline-start:auto}
+.csf-search .csf-upper{background:none;border:0}
+.csf-legal{margin-top:0}
+@media (min-width:721px){.csf-chevron{display:none}}
+@media (max-width:720px){
+  .core-site-footer{width:min(92vw,100%);margin-top:26px;padding-bottom:max(20px,env(safe-area-inset-bottom))}
+  .csf-upper{padding:0;border-radius:0}
+  .csf-brand{margin-bottom:18px;padding-bottom:15px}
+  .csf-columns{grid-template-columns:minmax(0,1fr);gap:20px}
+  .csf-heading{font-size:15px}
+  .csf-toggle{padding-bottom:9px;cursor:pointer}
+  .csf-links a{font-size:13.5px;padding:6px 0}
+  .csf-lower{padding-inline:2px}
+  .csf-lower-inner{flex-direction:column;align-items:stretch;gap:9px}
+  .csf-lower-links{gap:5px 16px}
+  .csf-lower a,.csf-copy{font-size:11.5px;white-space:normal}
+  .csf-copy{margin-inline-start:0}
+}
+/* The two appearance shortcuts belong to the top of the home page only. */
+body:not(.on-home) .tools,
+body.sm .tools{display:none!important}
+body.on-home>.tools{transition:opacity .25s,transform .25s,visibility .25s}
+body.on-home.home-scrolled>.tools{opacity:0;visibility:hidden;transform:translateY(10px);pointer-events:none}
+
+/* Dev Core side: same footer, dark surface, home page only. */
+:root{--ink:#101828;--mute:#5b6472;--line:rgba(15,23,42,.12)}
+html.dark{--ink:#eef0f6;--mute:#9aa0b4;--line:rgba(255,255,255,.14)}
+body{background:transparent}
+.core-site-footer[hidden]{display:none!important}
